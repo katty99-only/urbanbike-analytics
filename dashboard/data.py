@@ -4,17 +4,31 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import streamlit as st
 
 from src.config import project_path
-from src.database.db import row_count, table_names
+from src.database.db import table_names
 from src.database.query import backend, query_df
 
 
 def db_ready() -> bool:
+    """库是否可用且有数据。
+
+    不能用 `SELECT COUNT(*) FROM trips`（4600 万行，冷缓存下要 2–3 分钟），
+    这里只取 `monthly_statistics` 的合计（12 行）+ 明细表是否可读，毫秒级。
+    """
     try:
-        return "trips" in table_names() and row_count("trips") > 0
+        if "trips" not in table_names():
+            return False
+        if "monthly_statistics" in table_names():
+            total = query_df("SELECT COALESCE(SUM(total_trips),0) AS n FROM monthly_statistics")
+            if int(total["n"].iloc[0]) > 0:
+                return True
+        # 没有聚合表时退化为“能否取到一行明细”
+        probe = query_df("SELECT 1 AS ok FROM trips LIMIT 1")
+        return not probe.empty
     except Exception:  # noqa: BLE001
         return False
 
@@ -188,8 +202,14 @@ def station_demand_change(window_days: int = 30) -> pd.DataFrame:
         "station_id"
     ).agg(prev_daily=("departures", "mean"), prev_days=("demand_date", "nunique"))
     out = recent.join(prev, how="left").reset_index()
-    out["prev_daily"] = out["prev_daily"].fillna(0)
-    out["change_pct"] = (out["recent_daily"] - out["prev_daily"]) / out["prev_daily"].replace(0, pd.NA) * 100
+    out["prev_daily"] = pd.to_numeric(out["prev_daily"], errors="coerce").fillna(0.0)
+    out["recent_daily"] = pd.to_numeric(out["recent_daily"], errors="coerce")
+    # 上一周期为 0 时环比无定义，置 NaN（不能写 pd.NA，否则整列退化为 object，无法排序）
+    prev_vals = out["prev_daily"].to_numpy(dtype="float64")
+    recent_vals = out["recent_daily"].to_numpy(dtype="float64")
+    with np.errstate(divide="ignore", invalid="ignore"):
+        pct = np.where(prev_vals > 0, (recent_vals - prev_vals) / prev_vals * 100.0, np.nan)
+    out["change_pct"] = pct.astype("float64")
     st_names = query_df("SELECT station_id, station_name, lat, lng FROM stations")
     out = out.merge(st_names, on="station_id", how="left")
     return out

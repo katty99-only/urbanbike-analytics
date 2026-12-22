@@ -169,6 +169,58 @@ DB 文件 11.0 GB（含 `monthly_statistics`/`daily_demand`/`hourly_demand` 与 
     训练入口传 `station_limit=`，函数签名是 `station_ids=`，直接 `TypeError`。
     → 训练改为先 `station_ids_for_modeling(limit)` 再传入站点列表。
 
+### 阶段 E–H：分析、训练、网站与测试（2026-12-22 夜）
+
+11. **`duration_histogram` 把明细当直方图写盘 → 1.24 GB CSV**
+    早期实现在 pandas 侧对 4600 万行分桶后直接返回明细（带 `bucket` 列），缓存写出来是 1.24 GB。
+    → 改为 SQL 侧 `GROUP BY user_type, bucket` 只返回计数，文件降到 1.6 KB，
+    并补 `bin_left/bin_right` 便于画图；`analysis_report.fig_duration` 同步改读 `trips` 列。
+
+12. **`_persist_predictions` 用 `prediction_results.c_model_version`**
+    正确写法是 `prediction_results.c.model_version`。训练跑完 5 个模型后才在落库这一步崩，
+    浪费一轮 5 分钟训练。→ 修正后重跑，写入 5×120,000 行。
+
+13. **天气缓存 JSON 序列化失败**
+    `weather_payload()` 里 `date` 与 numpy 标量无法 `json.dumps`，抛
+    `Object of type date is not JSON serializable`，导致整轮缓存构建在最后一步中断。
+    → 新增 `_to_jsonable()` 递归转换（date/datetime/Timestamp → ISO 字符串，numpy 标量 → 原生类型）。
+
+14. **`_db_signature()` 用 `COUNT(*) FROM trips` 判断缓存是否过期**
+    4600 万行 SQLite 冷缓存计数要 60–120 秒，而 `is_fresh()` 在每次读缓存时都会调用。
+    → 改读 `monthly_statistics`（12 行）的 `COUNT(*)` 与 `SUM(total_trips)`，毫秒级且同样敏感。
+
+15. **`dashboard.db_ready()` 同样用 `COUNT(*)` 探测**
+    首屏打开要 2–3 分钟。→ 改读 `monthly_statistics` 合计，无聚合表时才退化为 `SELECT 1 FROM trips LIMIT 1`。
+
+16. **plotly 7 移除了 `px.scatter_mapbox` / `go.Scattermapbox` / `layout.mapbox`**
+    空间分析页直接 `AttributeError`。→ 改为 `px.scatter_map` / `go.Scattermap` / `layout.map`，
+    并保留 `getattr` 回退，兼容旧版本。
+
+17. **`change_pct` 用了 `pd.NA` 导致整列 object**
+    `(a-b)/b.replace(0, pd.NA)*100` 在 pandas 3 下退化为 object dtype，
+    运营页 `nlargest` 报 `Column 'change_pct' has dtype object`。→ 改为 `numpy.where` + `float64`。
+
+18. **`scripts/verify_consistency.py` 直接运行报 `ModuleNotFoundError: src`**
+    脚本以文件方式执行时项目根不在 `sys.path`。→ 脚本内插入 `parents[1]` 到 `sys.path`。
+
+19. **一致性校验的“期望值”本身写错了**
+    首轮 7 项里 4 项 FAIL，排查后确认不是数据错误，而是口径没对齐：
+    聚合表由 Parquet（46,041,589 行）汇总，明细表按 `ride_id` 主键去重（46,041,094 行），
+    差额恰为 495 条跨月重复；其中 14 条缺到达站点，故到达量差额是 481。
+    另有 `hourly_demand` 覆盖 13 个月（`202512` 文件里含 135 条 11 月末骑行）。
+    → 把校验改成“可解释的等式”，把 495/481/13 个月写进 `note`，
+    既不放宽到“随便差不差都算过”，也不再误报。
+    结果存 `reports/consistency_check.json`。
+
+20. **Git 首次暂存的两个坑**
+    - `git add -A | Select-Object -First 5` 会让上游 git 被管道提前终止，暂存只做了一半；
+    - `git rm -r --cached .` 在有未提交内容时会拒绝执行，需 `-f`。
+    → 统一改成不接管道、必要时 `-f`，并逐组 `git add` 生成分阶段提交历史。
+
+21. **`.gitignore` 漏项**
+    `*.db-shm`（WAL 共享内存）、`artifacts/models/*.txt`（LightGBM 2.3 MB 文本模型）、
+    `reports/analysis/`（可重建缓存）都没忽略。→ 补齐后仓库内最大文件 22 KB。
+
 ### 阶段 E–J
 
 （进行中，见 `PROJECT_PROGRESS.md`）

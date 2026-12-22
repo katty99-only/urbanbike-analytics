@@ -263,8 +263,14 @@ def build_analysis_report(with_weather: bool = True) -> Path:
     add(f"1. 窗口内共 {_fmt(s['total_trips'])} 次骑行，日均 {_fmt(s['avg_daily_trips'])} 次，"
         f"平均时长 {s['avg_duration_minutes']:.1f} 分钟，中位数 {s['median_duration_minutes']:.1f} 分钟——"
         f"均值明显高于中位数，说明存在长尾（少数长时间骑行拉高均值）。")
-    add(f"2. 月度波动显著：最高 {peak_month['month']}（{_fmt(peak_month['trips'])} 次），"
-        f"最低 {low_month['month']}（{_fmt(low_month['trips'])} 次），峰谷比 {ratio:.1f} 倍，"
+    def _month_label(v) -> str:
+        """monthly 表里的 month 可能读成 202606.0，统一显示为 2026-06。"""
+        s = f"{float(v):.0f}" if isinstance(v, (int, float)) or str(v).endswith(".0") else str(v)
+        s = s[:6]
+        return f"{s[:4]}-{s[4:6]}" if len(s) == 6 and s.isdigit() else str(v)
+
+    add(f"2. 月度波动显著：最高 {_month_label(peak_month['month'])}（{_fmt(peak_month['trips'])} 次），"
+        f"最低 {_month_label(low_month['month'])}（{_fmt(low_month['trips'])} 次），峰谷比 {ratio:.1f} 倍，"
         f"呈现明显的季节性与气候驱动特征。")
     if not user_share.empty:
         top_user = user_share.iloc[0]

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T21:04:11+08:00",
+  "generated_at": "2026-12-22T21:28:42+08:00",
   "source": "Citi Bike NYC Official System Data",
   "city": "NYC",
   "excluded_prefix": [
@@ -11,7 +11,7 @@
   "start_date": "2025-12-01",
   "end_date": "2026-11-30",
   "total_size_bytes": 7225149155,
-  "total_raw_rows": 43961616,
+  "total_raw_rows": 42742172,
   "total_cleaned_rows": 46041589,
   "files": [
     {
@@ -63,7 +63,7 @@
       "source_page": "https://citibikenyc.com/system-data",
       "policy_page": "https://citibikenyc.com/data-sharing-policy",
       "official_url": "https://s3.amazonaws.com/tripdata/202602-citibike-tripdata.zip",
-      "download_endpoint": "https://s3.amazonaws.com/tripdata/202602-citibike-tripdata.zip",
+      "download_endpoint": "https://s3.us-east-1.amazonaws.com/tripdata/202602-citibike-tripdata.zip",
       "transfer_route": "官方 S3 对象 -> 高速中转节点 -> 内容分发链接 -> 本机落盘（文件内容未修改）",
       "filename": "202602-citibike-tripdata.zip",
       "local_path": "data\\raw\\202602-citibike-tripdata.zip",
@@ -75,8 +75,9 @@
       "sha256": "c325264841a272799bee92c89401c6f6162406cc52a5e77283640b152a76a03c",
       "csv_file_count": 2,
       "zip_integrity": "ok",
-      "raw_row_count": 1219444,
-      "cleaned_row_count": 1218837
+      "raw_row_count": null,
+      "cleaned_row_count": 1218837,
+      "downloaded_at": "2026-12-22T21:28:42+08:00"
     },
     {
       "month": "202603",

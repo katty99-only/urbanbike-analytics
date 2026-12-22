@@ -89,9 +89,11 @@ def scatter_map(df: pd.DataFrame, lat: str, lng: str, size: str, name: str = "",
         kwargs["hover_data"] = hover
     if color is None:
         kwargs["color_discrete_sequence"] = [PRIMARY]
-    fig = px.scatter_mapbox(df, **kwargs)
+    # plotly 7 起 mapbox 系列 API 改名为 map（scatter_mapbox → scatter_map）
+    _scatter_map = getattr(px, "scatter_map", None) or px.scatter_mapbox
+    fig = _scatter_map(df, **kwargs)
     fig.update_layout(
-        mapbox=dict(style="open-street-map", center=dict(lat=40.73, lon=-73.97), zoom=zoom),
+        map=dict(style="open-street-map", center=dict(lat=40.73, lon=-73.97), zoom=zoom),
         margin=dict(l=0, r=0, t=0, b=0),
     )
     return fig
@@ -102,21 +104,22 @@ def od_map(od: pd.DataFrame, height: int = 560, top_n: int = 120) -> go.Figure:
     d = od.head(top_n)
     fig = go.Figure()
     max_trips = max(d["trips"].max(), 1) if len(d) else 1
+    _trace = getattr(go, "Scattermap", None) or go.Scattermapbox
     for _, r in d.iterrows():
-        fig.add_trace(go.Scattermapbox(
+        fig.add_trace(_trace(
             lon=[r["o_lng"], r["d_lng"], None], lat=[r["o_lat"], r["d_lat"], None],
             mode="lines",
             line=dict(width=1 + 4 * (r["trips"] / max_trips), color="rgba(31,111,235,0.55)"),
             hoverinfo="skip", showlegend=False,
         ))
-    fig.add_trace(go.Scattermapbox(
+    fig.add_trace(_trace(
         lon=d["o_lng"], lat=d["o_lat"], mode="markers",
         marker=dict(size=5, color=PRIMARY),
         text=[f"{o} → {s}：{n:,} 次" for o, s, n in zip(d["origin_id"], d["dest_id"], d["trips"])],
         hoverinfo="text", showlegend=False,
     ))
     fig.update_layout(
-        mapbox=dict(style="open-street-map", center=dict(lat=40.73, lon=-73.97), zoom=10.2),
+        map=dict(style="open-street-map", center=dict(lat=40.73, lon=-73.97), zoom=10.2),
         height=height, margin=dict(l=0, r=0, t=0, b=0),
     )
     return fig

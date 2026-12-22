@@ -88,9 +88,18 @@ def _duration_sample(limit: int = 40_000) -> pd.DataFrame:
 
 
 def _db_signature() -> dict:
+    """数据指纹：月份数 + 总行数。
+
+    早期实现用 `COUNT(*) FROM trips`，在 4600 万行 SQLite 上单次约 60–120 秒；
+    由于 `is_fresh()` 会在每次读缓存时调用，页面会被拖慢数分钟。
+    改为读 `monthly_statistics` 的聚合值（12 行，毫秒级），对“数据是否变了”同样敏感。
+    """
+    row = query_df(
+        "SELECT COUNT(*) AS months, COALESCE(SUM(total_trips),0) AS trips FROM monthly_statistics"
+    )
     return {
-        "months": int(scalar("SELECT COUNT(*) FROM monthly_statistics") or 0),
-        "trips": int(scalar("SELECT COUNT(*) FROM trips") or 0),
+        "months": int(row["months"].iloc[0]),
+        "trips": int(row["trips"].iloc[0]),
     }
 
 
@@ -138,6 +147,28 @@ def get(name: str, force: bool = False) -> pd.DataFrame:
     return df
 
 
+def _to_jsonable(obj):
+    """把 date / numpy / pandas 标量递归转成可 JSON 序列化的原生类型。
+
+    天气结果里 `date` 列是 `datetime.date`，`by_temperature` 里混有 numpy 标量，
+    直接 `json.dumps` 会抛 `Object of type date is not JSON serializable`。
+    """
+    import datetime as _dt
+
+    if isinstance(obj, dict):
+        return {str(k): _to_jsonable(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_to_jsonable(v) for v in obj]
+    if isinstance(obj, (pd.Timestamp, _dt.datetime, _dt.date)):
+        return obj.isoformat()
+    if hasattr(obj, "item") and not isinstance(obj, (str, bytes)):
+        try:
+            return _to_jsonable(obj.item())
+        except (ValueError, AttributeError):
+            return str(obj)
+    return obj
+
+
 def save(name: str, df: pd.DataFrame, update_meta: bool = True) -> Path:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     p = path_of(name)
@@ -179,7 +210,7 @@ def weather_payload(force: bool = False) -> dict | None:
         ].to_dict("records"),
     }
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    p.write_text(json.dumps(_to_jsonable(payload), ensure_ascii=False, indent=2), encoding="utf-8")
     return payload
 
 

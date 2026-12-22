@@ -1,0 +1,65 @@
+{
+  "pages": [
+    {
+      "page": "数据总览",
+      "ok": true,
+      "exceptions": [],
+      "error_boxes": [],
+      "markdown_blocks": 12,
+      "charts": 4,
+      "metrics": 0,
+      "dataframes": 1
+    },
+    {
+      "page": "出行行为分析",
+      "ok": true,
+      "exceptions": [],
+      "error_boxes": [],
+      "markdown_blocks": 10,
+      "charts": 7,
+      "metrics": 6,
+      "dataframes": 3
+    },
+    {
+      "page": "空间分析",
+      "ok": true,
+      "exceptions": [],
+      "error_boxes": [],
+      "markdown_blocks": 9,
+      "charts": 5,
+      "metrics": 3,
+      "dataframes": 1
+    },
+    {
+      "page": "需求预测",
+      "ok": true,
+      "exceptions": [],
+      "error_boxes": [],
+      "markdown_blocks": 12,
+      "charts": 3,
+      "metrics": 3,
+      "dataframes": 2
+    },
+    {
+      "page": "运营辅助分析",
+      "ok": true,
+      "exceptions": [],
+      "error_boxes": [],
+      "markdown_blocks": 13,
+      "charts": 3,
+      "metrics": 0,
+      "dataframes": 3
+    },
+    {
+      "page": "报告中心",
+      "ok": true,
+      "exceptions": [],
+      "error_boxes": [],
+      "markdown_blocks": 11,
+      "charts": 0,
+      "metrics": 4,
+      "dataframes": 1
+    }
+  ],
+  "all_ok": true
+}

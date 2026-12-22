@@ -4,7 +4,7 @@
 > `docs/development_log.md`、`docs/known_limitations.md` 与 `git status`，并以真实文件与
 > 真实测试结果为准，不得仅凭本文件判断状态。
 
-最后更新：2026-12-22 21:20（UTC+8）
+最后更新：2026-12-23 00:30（UTC+8）
 
 ## 一、总体状态
 
@@ -14,12 +14,12 @@
 | 阶段 B | 官方数据获取（12 个月原始 ZIP + 来源清单） | COMPLETED |
 | 阶段 C | 数据清洗与质量报告 | COMPLETED |
 | 阶段 D | 数据库建设与装载（46,041,094 行） | COMPLETED |
-| 阶段 E | 数据分析模块（缓存 + 报告 + 图表） | IN_PROGRESS |
-| 阶段 F | 机器学习预测（5 模型全量训练） | COMPLETED |
-| 阶段 G | Streamlit Web 系统（真实库验证） | IN_PROGRESS |
-| 阶段 H | 自动化测试（42 项）与测试报告 | IN_PROGRESS |
-| 阶段 I | 文档完善（README + docs/*） | IN_PROGRESS |
-| 阶段 J | Git 仓库与 GitHub 发布 | BLOCKED（待创始人确认账号/仓库名/可见性） |
+| 阶段 E | 数据分析模块（26 项缓存 + 11 张图 + 报告） | COMPLETED |
+| 阶段 F | 机器学习预测（5 模型全量训练 + 推理验收） | COMPLETED |
+| 阶段 G | Streamlit 六页真实库验证 | COMPLETED（性能待优化，见 R6） |
+| 阶段 H | 自动化测试（42 项）与测试报告 | COMPLETED |
+| 阶段 I | 文档完善（README 待补截图与结果表） | IN_PROGRESS |
+| 阶段 J | Git 仓库（已建 12 个提交）与 GitHub 发布 | BLOCKED（待创始人确认账号/仓库名/可见性） |
 
 ## 二、阶段 A：环境检查（COMPLETED）
 
@@ -61,15 +61,15 @@
   avg_monthly 3,836,799.08 / avg_duration 12.7735 分钟 / median_duration 9.1056 分钟 /
   active_days 365 / active_stations 2,511）。
 
-## 六、阶段 E：数据分析（IN_PROGRESS）
+## 六、阶段 E：数据分析（COMPLETED）
 
-- 缓存层 `src/analysis/cache.py`：26 个分析项固化到 `reports/analysis/*.csv`，
-  已生成 15 项（月/日/小时/星期/用户/时段峰值/季节/热门站点等），剩余重项
-  （`od_matrix`、`od_map`、`grid`、`heatmap`、`duration_sample`、`weather` 等）后台继续计算，
-  单项 1–4 分钟，受 SQLite 全表扫描 IO 限制。
-- 报告生成器 `src/reporting/analysis_report.py`：matplotlib 图 + `reports/analysis_report.md`，
-  全部走缓存（缺项自动实时计算并回写）。
-- 待办：缓存补齐后产出 `reports/analysis_report.md` 与 `artifacts/figures/*.png`。
+- 缓存层 `src/analysis/cache.py`：26 项分析全部固化到 `reports/analysis/*.csv`（合计 41,741 行）。
+- 报告：`reports/analysis_report.md`（六大章节）+ `artifacts/figures/*.png`（11 张，matplotlib）。
+- 关键实测值：总骑行 46,041,589；日均 126,141；平均 12.77 分钟 / 中位 9.11 分钟；
+  会员 82.50%（37,985,909）/ 单次 17.50%；电动车 72.78%；
+  峰值月 2026-06（5,383,239）、谷值月 2026-02（1,218,837），峰谷比 4.4；
+  工作日 17 点档 3,412,268 次、08 点档 2,627,230 次（双峰通勤）。
+- 天气（Open-Meteo）与需求关联已入缓存 `reports/analysis/weather.json`。
 
 ## 七、阶段 F：机器学习（COMPLETED）
 
@@ -84,29 +84,40 @@
 - 方法学文档：`docs/model_methodology.md`。推理模块 `src/models/predict.py` 已由
   `tests/test_predict.py`（6 项）实测覆盖。
 
-## 八、阶段 G：Streamlit（IN_PROGRESS）
+## 八、阶段 G：Streamlit（COMPLETED，性能待优化）
 
-- 六页已编写：数据总览 / 出行行为 / 空间分析 / 需求预测 / 运营辅助 / 报告中心。
-- `dashboard/data.py` 已改为“聚合表 + KPI 快照 + 分析缓存”读取，避免每次扫 46M 行。
-- 待办：在真实库上启动六页、逐页截图验证、确认无横向溢出与错误。
+- 六页：数据总览 / 出行行为 / 空间分析 / 需求预测 / 运营辅助 / 报告中心。
+- 验证方式：`scripts/verify_dashboard.py` 用 Streamlit 官方 AppTest 在真实 46M 行库上逐页渲染，
+  结果 `reports/dashboard_check.json`：**六页全部 OK**（图表 4/7/5/3/3/0，表格 1/3/1/2/3/1）。
+- 本轮修掉的页面级真实缺陷：
+  1. `px.scatter_mapbox` 在 plotly 7 已移除 → 改 `scatter_map` / `Scattermap` / `layout.map`；
+  2. `change_pct` 因 `pd.NA` 退化为 object，运营页 `nlargest` 报错 → 改 numpy 计算 + float64；
+  3. `db_ready()` 用 `COUNT(*)` 探测导致首屏 2–3 分钟 → 改读 `monthly_statistics`。
+- **遗留（R6）**：出行行为页在某次冷启动下仍约 3 分钟，尚未定位到具体调用，
+  下一步用 cProfile 定位；其余五页 4–9 秒。
 
-## 九、阶段 H：测试（IN_PROGRESS）
+## 九、阶段 H：测试（COMPLETED）
 
-- 最新全量：`python -m pytest -q tests` → **42 passed**（36 + 新增 `test_predict.py` 6 项）。
-- 待办：生成 `reports/test_report.md` 与 `reports/test_results.json`。
+- `python -m pytest -q tests` → **42 passed**（数据/数据库/特征/模型/推理/报表/看板七层）。
+- 报告脚本 `scripts/make_test_report.py` → `reports/test_report.md`、`reports/test_results.json`。
+- 一致性校验 `scripts/verify_consistency.py` → `reports/consistency_check.json`，7 项全 PASS：
+  聚合表（Parquet 口径 46,041,589）与明细（去重 46,041,094）差 495 条跨月重复 ride_id，
+  到达量差 481（其中 14 条缺到达站），`hourly_demand` 覆盖 13 个月（含 202511 的 135 行边界骑行）。
 
 ## 十、阶段 I：文档（IN_PROGRESS）
 
 - 已具备：`README.md`、`docs/architecture.md`、`docs/data_dictionary.md`、`docs/data_pipeline.md`、
   `docs/model_methodology.md`、`docs/user_guide.md`、`docs/known_limitations.md`、
-  `docs/development_log.md`。
-- 待办：README 补真实模型结果表与截图；`docs/development_log.md` 追加阶段 E–H 记录。
+  `docs/development_log.md`（已追加阶段 E–H 的 11 条真实踩坑）。
+- 待办：README 补真实模型结果表与界面截图（AppTest 不产出图片，需真实浏览器截图）。
 
 ## 十一、阶段 J：Git / GitHub（BLOCKED）
 
-- Git 已安装（2.56.0）。仓库尚未初始化。
+- 仓库已初始化并建立 12 个分阶段提交（骨架 → ingestion → processing → database → analysis →
+  models → reporting → dashboard → scripts → tests → 数据配置 → 文档）。
+- 仓库内最大文件 22 KB；`data/raw`、`*.db`、`.venv`、模型二进制、分析缓存均已忽略。
 - **需创始人拍板**：GitHub 账号、仓库名称、公开可见性；Git LFS 是否需要。
-- 发布前检查清单（.gitignore 覆盖原始数据/数据库/.env/模型大文件、干净环境安装验证）待执行。
+- 待办：干净环境安装验证（`pip install -r requirements.txt` + `pytest`）后再推送。
 
 ## 十二、已知风险与阻塞
 
@@ -115,15 +126,14 @@
 | R1 | PostgreSQL 未安装 | 已回退 SQLite，差异记录于 `docs/known_limitations.md` |
 | R2 | 本机到官方 S3 带宽不足 | 已用中转链路解决，SHA256 与来源已记录 |
 | R3 | 46M 行 SQLite 全表扫描慢 | 聚合表 + KPI 快照 + 分析缓存三层改造 |
-| R4 | 分析缓存重项耗时长 | 后台逐项补齐，报告侧缺项自动实时计算 |
+| R4 | 分析缓存重项耗时长 | 已全部补齐（26 项，41,741 行） |
 | R5 | GitHub 发布参数未确认 | 等待创始人确认后执行 |
+| R6 | 出行行为页冷启动偶发 ~3 分钟 | 未定位到具体调用，待 cProfile；其余五页 4–9 秒 |
 
 ## 十三、下一步任务（按顺序）
 
-1. 等 `reports/analysis/*.csv` 补齐 → 运行分析报告，产出 `reports/analysis_report.md` + 图表。
-2. 启动 Streamlit 六页，逐页实测（含导出功能）。
-3. 运行 `scripts/verify_consistency.py` 产出 `reports/consistency_check.json`。
-4. 生成 `reports/test_report.md` / `reports/test_results.json`。
-5. 补 README 模型结果与截图，追加 `docs/development_log.md`。
-6. `git init` + 分阶段提交（不推送），完成发布前安全自查。
-7. 向创始人确认 GitHub 参数 → 创建仓库 → 推送 → Release。
+1. 用 cProfile 定位出行行为页的 3 分钟耗时（R6），修掉后复跑 `scripts/verify_dashboard.py`。
+2. 真实浏览器截图六页，写入 README（含模型结果表）。
+3. 干净环境安装验证：新虚拟环境 `pip install -r requirements.txt` + `pytest` 全绿。
+4. 向创始人确认 GitHub 参数 → 创建仓库 → 推送 → Release。
+

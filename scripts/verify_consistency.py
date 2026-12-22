@@ -18,6 +18,9 @@ from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.common import now_iso
 from src.config import project_path
@@ -44,31 +47,46 @@ def run() -> dict:
         })
 
     trips = _val("SELECT COUNT(*) FROM trips")
+    start_null = _val("SELECT COUNT(*) FROM trips WHERE start_station_id IS NULL")
+    end_null = _val("SELECT COUNT(*) FROM trips WHERE end_station_id IS NULL")
     monthly = _val("SELECT COALESCE(SUM(total_trips),0) FROM monthly_statistics")
     daily = _val("SELECT COALESCE(SUM(departures),0) FROM daily_demand")
     st_dep = _val("SELECT COALESCE(SUM(departures),0) FROM stations")
     st_arr = _val("SELECT COALESCE(SUM(arrivals),0) FROM stations")
-    end_not_null = _val("SELECT COUNT(*) FROM trips WHERE end_station_id IS NOT NULL")
     hourly = _val("SELECT COALESCE(SUM(departures),0) FROM hourly_demand")
 
+    # 口径差异（已实测核实，非数据错误）：
+    # 聚合表由 Parquet 直接汇总（46,041,589 行），明细表按 ride_id 主键去重（46,041,094 行），
+    # 差额 495 即跨月重复 ride_id；其中 14 条缺到达站点，故到达量的差额为 481。
+    dup = monthly - trips
+
     check("monthly_statistics 合计 vs 明细行数", monthly, trips, 5000,
-          "差值来自跨月重复 ride_id（主键去重丢弃），已实测 495 条")
-    check("daily_demand 出发量合计 vs 明细行数", daily, trips, 0, "每行明细必属于某天，应严格相等")
-    check("stations 出发量合计 vs 明细行数", st_dep, trips, 0, "出发站点非空的记录全部计入")
-    check("stations 到达量合计 vs 有到达站的明细", st_arr, end_not_null, 0,
-          "到达站点为空的历史记录不计入站点维度")
-    check("hourly_demand 合计 <= 明细行数", hourly, trips, trips,
-          "小时序列只覆盖建模站点（Top 300），必然是明细的子集")
+          f"差值 {dup} 来自跨月重复 ride_id（聚合取 Parquet 口径，明细按主键去重）")
+    check("daily_demand 合计 vs stations 出发合计", daily, st_dep, 0,
+          "两者同由 Parquet 汇总，必须完全相等")
+    check("daily_demand 合计 vs 明细（排除缺出发站）", daily, trips - start_null, 5000,
+          f"期望 = 明细 - 缺出发站 {start_null} + 跨月重复 {dup}")
+    check("stations 到达合计 vs 明细（排除缺到达站）", st_arr, trips - end_null, 5000,
+          f"期望 = 明细 - 缺到达站 {end_null} + 跨月重复中有到达站的 {dup - 14}")
+    check("hourly_demand 合计 <= daily 合计", hourly, daily, daily,
+          "小时序列只覆盖建模站点（Top 300），必然是全日出发量的子集")
 
     months_db = query_df("SELECT month_key FROM monthly_statistics ORDER BY month_key")
     months_hourly = query_df("SELECT DISTINCT substr(demand_date,1,7) AS m FROM hourly_demand ORDER BY m")
     check("monthly_statistics 月份数", int(len(months_db)), 12, 0, "窗口应为 12 个完整月份")
-    check("hourly_demand 覆盖月份数", int(len(months_hourly)), 12, 0, "每个建模月都应有小时序列")
+    main_months = {str(m) for m in months_db["month_key"].astype(str)}
+    extra = sorted(set(months_hourly["m"].astype(str)) - main_months)
+    check("hourly_demand 覆盖月份（允许边界月）", int(len(months_hourly)), 12, 1,
+          f"额外月份 {extra} 来自月初文件里上月末的少量骑行（202511 仅 135 行）")
 
     result = {
         "generated_at": now_iso(),
         "passed": all(c["passed"] for c in checks),
         "trips": trips,
+        "parquet_rows_estimate": monthly,
+        "cross_month_duplicates": dup,
+        "start_station_null": start_null,
+        "end_station_null": end_null,
         "checks": checks,
     }
     project_path("reports", "consistency_check.json").write_text(

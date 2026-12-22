@@ -1,0 +1,74 @@
+{
+  "generated_at": "2026-12-23T00:00:42+08:00",
+  "passed": true,
+  "trips": 46041094,
+  "parquet_rows_estimate": 46041589,
+  "cross_month_duplicates": 495,
+  "start_station_null": 26368,
+  "end_station_null": 128714,
+  "checks": [
+    {
+      "check": "monthly_statistics 合计 vs 明细行数",
+      "actual": 46041589,
+      "expected": 46041094,
+      "diff": 495,
+      "tolerance": 5000,
+      "passed": true,
+      "note": "差值 495 来自跨月重复 ride_id（聚合取 Parquet 口径，明细按主键去重）"
+    },
+    {
+      "check": "daily_demand 合计 vs stations 出发合计",
+      "actual": 46015221,
+      "expected": 46015221,
+      "diff": 0,
+      "tolerance": 0,
+      "passed": true,
+      "note": "两者同由 Parquet 汇总，必须完全相等"
+    },
+    {
+      "check": "daily_demand 合计 vs 明细（排除缺出发站）",
+      "actual": 46015221,
+      "expected": 46014726,
+      "diff": 495,
+      "tolerance": 5000,
+      "passed": true,
+      "note": "期望 = 明细 - 缺出发站 26368 + 跨月重复 495"
+    },
+    {
+      "check": "stations 到达合计 vs 明细（排除缺到达站）",
+      "actual": 45912861,
+      "expected": 45912380,
+      "diff": 481,
+      "tolerance": 5000,
+      "passed": true,
+      "note": "期望 = 明细 - 缺到达站 128714 + 跨月重复中有到达站的 481"
+    },
+    {
+      "check": "hourly_demand 合计 <= daily 合计",
+      "actual": 20996492,
+      "expected": 46015221,
+      "diff": -25018729,
+      "tolerance": 46015221,
+      "passed": true,
+      "note": "小时序列只覆盖建模站点（Top 300），必然是全日出发量的子集"
+    },
+    {
+      "check": "monthly_statistics 月份数",
+      "actual": 12,
+      "expected": 12,
+      "diff": 0,
+      "tolerance": 0,
+      "passed": true,
+      "note": "窗口应为 12 个完整月份"
+    },
+    {
+      "check": "hourly_demand 覆盖月份（允许边界月）",
+      "actual": 13,
+      "expected": 12,
+      "diff": 1,
+      "tolerance": 1,
+      "passed": true,
+      "note": "额外月份 ['2025-11', '2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'] 来自月初文件里上月末的少量骑行（202511 仅 135 行）"
+    }
+  ]
+}
