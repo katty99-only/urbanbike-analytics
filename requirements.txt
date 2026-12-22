@@ -1,0 +1,33 @@
+# UrbanBike Analytics —— 运行依赖
+# 本文件版本号来自项目实测环境（Python 3.11.5 / Windows 11），均为真实安装并跑通的版本。
+
+# 数据处理
+pandas==3.1.2
+numpy==2.4.6
+pyarrow==26.0.1
+
+# 数据库
+SQLAlchemy==2.1.10
+psycopg2-binary==2.9.13   # PostgreSQL 驱动；未安装 PostgreSQL 时项目自动回退 SQLite
+
+# 机器学习
+scikit-learn==1.9.1
+xgboost==3.2.0
+lightgbm==4.7.0
+
+# Web 可视化
+streamlit==1.69.0
+plotly==7.2.0
+matplotlib==3.11.2
+
+# 报告导出
+reportlab==5.1.3
+
+# 工具
+requests==2.34.2
+PyYAML==6.0.5
+python-dotenv==1.2.4
+tqdm==4.70.2
+
+# 测试
+pytest==9.2.0
