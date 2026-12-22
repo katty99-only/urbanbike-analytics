@@ -1,0 +1,30 @@
+{
+  "provider": "Open-Meteo",
+  "endpoint": "https://archive-api.open-meteo.com/v1/archive",
+  "latitude": 40.738136,
+  "longitude": -73.91489,
+  "timezone": "America/New_York",
+  "start": "2025-11-30",
+  "end": "2026-11-30",
+  "variables": [
+    "temperature_c",
+    "precipitation_mm",
+    "rain_mm",
+    "snowfall_cm",
+    "windspeed_kmh",
+    "humidity_pct",
+    "weather_code"
+  ],
+  "units": {
+    "temperature_c": "°C",
+    "precipitation_mm": "mm",
+    "rain_mm": "mm",
+    "snowfall_cm": "cm",
+    "windspeed_kmh": "km/h",
+    "humidity_pct": "%",
+    "weather_code": "WMO code"
+  },
+  "rows": 8784,
+  "fetched_at": "2026-12-22T20:25:34+08:00",
+  "license": "Open-Meteo data is free for non-commercial use (CC BY 4.0 attribution)"
+}

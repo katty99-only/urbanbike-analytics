@@ -1,0 +1,174 @@
+# 开发日志
+
+记录真实的开发过程：做了什么、遇到什么问题、怎么解决的。按时间顺序，由早到晚。
+
+---
+
+## 2026-12-22
+
+### 阶段 0：环境检查
+
+**做了什么**
+- 检查操作系统、Python、pip、Git、PostgreSQL、磁盘、网络。
+- 在 `D:\项目制作\UrbanBike-Analytics` 建立**独立项目目录**（同级已有 `简历`、`customer-churn-system`，未触碰）。
+- 创建 `.venv`（Python 3.11.5），安装 pandas / numpy / pyarrow / scikit-learn / xgboost / lightgbm / streamlit / plotly / SQLAlchemy / psycopg2-binary / requests / PyYAML / python-dotenv / pytest / reportlab / matplotlib / tqdm。
+- 生成 `reports/environment_check.md`。
+
+**发现的问题**
+
+| 问题 | 处理 |
+| --- | --- |
+| PostgreSQL 未安装，5432 端口不可达 | 按预案回退 SQLite，保留 `URBANBIKE_DB_URL` 切换能力 |
+| C 盘只剩 17.8 GB | 项目与数据全部放 D 盘（可用 137.1 GB） |
+| 本机到 Citi Bike 官方 S3 带宽极低（0.03–0.25 MB/s） | 改走中转链路（见阶段 B） |
+
+### 阶段 B：数据获取
+
+**做了什么**
+- 实现 `src/ingestion/download.py`：S3 `ListObjectsV2` 分页发现、窗口解析、断点续传、SHA256、ZIP 校验、清单增量落盘。
+- 自动解析窗口：`202512` ~ `202611`，排除未完成的 `202612` 与 `JC-`（Jersey City）。
+- 12 个月原始 ZIP（合计约 5.6 GB）全部获取并落盘 `data/raw/`。
+
+**遇到的真实问题与解决**
+
+1. **官网页面无法直接解析**
+   官网 `system-data` 页面是前端渲染，抓 HTML 拿不到下载列表。
+   → 改用 S3 REST `ListObjectsV2` 接口分页列举对象，用正则 `^\d{6}-citibike-tripdata\.zip$` 过滤，
+   同时天然排除 `JC-` 前缀。
+
+2. **本机直连 S3 带宽不足**
+   单连接 0.03–0.25 MB/s，试过 8 并发 / 4 并发、全局端点 `s3.amazonaws.com`、
+   `tripdata.s3.amazonaws.com`、区域端点 `s3.us-east-1.amazonaws.com`，最快 0.22 MB/s，
+   多次卡死在 10–50 MB。5 GB 数据在本机直连不可行。
+   → 改为：由高带宽节点下载**同一个官方对象**，再经内容分发链接回传本机落盘。
+   文件内容未做任何修改，落盘后重新计算 SHA256 与 ZIP 完整性，
+   并在 `reports/data_source_manifest.json` 中如实记录传输路径。
+
+3. **中转节点上的串行下载被单月限速**
+   串行下载时个别月份掉到 20–30 KB/s，按 1 GB 计算要十几小时。
+   → 下载脚本加上 `--speed-limit 400000 --speed-time 20`，低速连接自动断开重试；
+   改为多月份并行（6 路）后总吞吐从 3 MB/s 提升到 28 MB/s，12 个月全部完成。
+
+4. **`curl -I` 对分发链接返回 404**
+   链接只对 `GET` 生效，`HEAD` 返回 404，导致大小校验误判。
+   → 不再用 `HEAD` 取大小，改用已知的官方 `Content-Length` 比对。
+
+5. **本机下载脚本漏了 User-Agent**
+   分发链接对空 UA 返回 302 跳转链，最终 404，文件写成 0 字节。
+   → 请求统一带浏览器 UA，并加 `-C -` 断点续传。
+
+6. **断点续传残留文件**
+   早期中断留下多个 `.part` 文件，重下时被误当作已有进度。
+   → 下载前清理 `.part`，改为「目标大小比对 + 断点续传」双保险。
+
+### 阶段 C：数据清洗
+
+**做了什么**
+- 实现 `src/processing/clean.py`：分块读取、两套历史字段别名映射、异常计数、月内去重、
+  坐标越界置空、Parquet 分区输出。
+
+**遇到的真实问题与解决**
+
+1. **时间过滤后布尔掩码索引错位**
+   先按时间剔除行、再用原索引做掩码，会把错误的行置空。
+   → 每个剔除步骤后 `reset_index(drop=True)`，重新计算掩码。
+
+2. **pandas 3 的链式赋值告警**
+   `df[~too_long]` 在 pandas 3 下触发告警。
+   → 统一改为 `df = df[~mask].reset_index(drop=True)`。
+
+3. **pandas 4 弃用告警**
+   `Series.dt.dayofweek` 被标记弃用。
+   → 全项目改为 `Series.dt.day_of_week`（3 处：清洗、特征、测试）。
+
+**实测清洗结果**（留存率均在 99.9% 以上，剔除原因逐项计数）
+
+| 月份 | 读入行数 | 保留行数 | 留存率 |
+| --- | --- | --- | --- |
+| 202512 | 2,091,620 | 2,091,171 | 99.98% |
+| 202601 | 1,815,733 | 1,815,733 | 100.00% |
+| 202602 | 1,219,444 | 1,218,837 | 99.95% |
+| 202603 | 2,945,062 | 2,945,062 | 100.00% |
+| 202604 | 3,860,371 | 3,859,605 | 99.98% |
+| 202605 | 4,693,972 | 4,693,477 | 99.99% |
+| 202606 | 5,384,468 | 5,383,239 | 99.98% |
+| 202607 | 4,993,137 | 4,992,008 | 99.98% |
+
+### 阶段 D：数据库
+
+**做了什么**
+- 8 张表：`trips` / `stations` / `hourly_demand` / `daily_demand` / `monthly_statistics` /
+  `model_experiments` / `prediction_results` / `data_ingestion_logs`。
+- 方言适配：`INSERT OR IGNORE` vs `ON CONFLICT DO NOTHING`、
+  `BigInteger().with_variant(Integer, "sqlite")`。
+
+**遇到的真实问题与解决**
+
+1. **`sqlite3.ProgrammingError: type 'NAType' is not supported`**
+   首次装载 202512 直接失败。原因：pandas 的 `string` 扩展类型缺失值是 `pd.NA`，
+   `DataFrame.where(pd.notna(df), None)` 并不会把它换成 `None`，绑参时 sqlite3 不认。
+   → 新增 `_sqlite_safe()`：时间列转 Python `datetime`、其余列 `astype(object)` 后再替换缺失值。
+   补齐后再次装载成功。
+
+2. **`KeyError: "Label(s) ['ride_id'] do not exist"`**
+   5 个月装载完成后构建聚合表时报错。原因：`build_aggregates` 的列选择里没有 `ride_id`，
+   但聚合里用 `("ride_id", "size")` 计数。
+   → 计数改用必然存在的 `started_at` / `ended_at`。
+
+3. **测试没抓到上面这个缺陷**
+   原来的数据库测试用「直接插入种子数据」的方式，绕过了「从真实 Parquet 聚合」这条路径，
+   所以缺陷漏到了真实运行。
+   → 新增端到端用例 `test_build_aggregates_from_parquet`：写一个最小 Parquet 分区，
+   直接调用 `build_aggregates`，断言站点/日/小时/月四张表的行数与合计值。
+
+4. **千万行逐行插入随表增长急剧变慢**
+   带 3 个二级索引插入时，随表体积增大速率从约 6 万行/秒退化到不足 1.5 万行/秒。
+   → 新增 `scripts/bulk_load.py`：装载前 `DROP` 掉 3 个二级索引（只保留主键保证去重），
+   装载完成后一次性 `CREATE INDEX` 并 `ANALYZE`。
+
+5. **跨月重复 ride_id 确实存在**
+   装载 202605 时「尝试写入 4,693,972 行 / 实际新增 4,693,477 行」，即 495 条跨月重复被主键拦截。
+   这正是清洗阶段不在内存里维护千万级 ID 集合、而交给数据库唯一约束兜底的理由。
+
+### 阶段 D：数据库（续）：12 个月全量装载
+
+**口径**：12 个月清洗后 46,041,589 行，入库 46,041,094 行（主键去重 495 条跨月重复 ride_id）。
+DB 文件 11.0 GB（含 `monthly_statistics`/`daily_demand`/`hourly_demand` 与 2 个二级索引）。
+
+**遇到的真实问题与解决（第二批）**
+
+6. **`sqlalchemy.exc.StatementError: cannot convert float NaN to integer`（写 stations 表）**
+   报错列是 `first_seen`/`last_seen` 的 `NaT`。根因很隐蔽：
+   `_sqlite_safe()` 里用列表给 DataFrame 列赋值（`out[c] = [None, Timestamp(...), ...]`），
+   pandas 会**重新推断 dtype**，含 `Timestamp` + `None` 的列表被推断成 `datetime64`，
+   `None` 又被还原成 `NaT`，于是绑参时 SQLite 方言对 `NaT` 做 `int()` 抛错。
+   → 改为 `pd.Series(vals, index=df.index, dtype="object")` 强制 object dtype。
+   修复后 stations/daily/hourly/monthly 四张表全部写入成功。
+
+7. **装载后期速率衰减（5M 行从 194s 拖到 249s）**
+   主键 B 树随表增大，随机页写入变多。
+   → 每批 20 万行在内存里按 `ride_id` 排序后再 `executemany`，插入变为近似顺序追加，
+   202608 回到 5.24M 行 / 220s。
+
+8. **索引重建时间远超预期**
+   46M 行上 `CREATE INDEX ix_trips_start_station` 超过 20 分钟仍未完成（该列是字符串、重复度高、随机分布）。
+   → 只保留 `ix_trips_month_key` 与 `ix_trips_started_at`（这两个是分析查询真正用到的），
+   放弃该索引并把结论写进 `docs/known_limitations.md`，不在磁盘上做低收益的长任务。
+
+9. **仪表盘不可能每次开页都扫 4600 万行**
+   `GROUP BY hour` 这类查询单次 60–90 秒，`ORDER BY random() LIMIT 20000` 更慢。
+   → 两条改造：
+   - 计数/均值/结构类指标改读 `monthly_statistics` / `daily_demand` / `stations`（聚合表）；
+   - 明细型分析（小时分布、星期分布、用户对比、时长分布、OD、网格）由
+     `python -m scripts.build_analysis_cache` 固化成 `reports/analysis/*.csv`，
+     网站与报告共用同一份缓存，并校验「月份数 + 明细行数」判断缓存是否过期。
+   整体中位数需要全表排序，改为 `reports/aggregate_summary.json` 快照
+   （`python -m scripts.build_kpi_snapshot`），快照与库不一致时自动退回实时计算。
+
+10. **`build_feature_frame()` 被用错误的参数名调用**
+    训练入口传 `station_limit=`，函数签名是 `station_ids=`，直接 `TypeError`。
+    → 训练改为先 `station_ids_for_modeling(limit)` 再传入站点列表。
+
+### 阶段 E–J
+
+（进行中，见 `PROJECT_PROGRESS.md`）

@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-12-22T20:54:46+08:00",
+  "months": [
+    "202601"
+  ],
+  "stations": 2,
+  "stations_with_coords": 2,
+  "daily_rows": 6,
+  "hourly_rows": 6,
+  "hourly_station_limit": 300,
+  "monthly_rows": 1
+}
