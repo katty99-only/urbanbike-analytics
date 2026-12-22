@@ -1,0 +1,28 @@
+{
+  "resolved_at": "2026-12-22T18:28:16+08:00",
+  "window_months": 12,
+  "months": [
+    "202512",
+    "202601",
+    "202602",
+    "202603",
+    "202604",
+    "202605",
+    "202606",
+    "202607",
+    "202608",
+    "202609",
+    "202610",
+    "202611"
+  ],
+  "start_month": "202512",
+  "end_month": "202611",
+  "start_date": "2025-12-01",
+  "end_date": "2026-11-30",
+  "latest_published_complete_month": "202611",
+  "excluded_current_month": "202612",
+  "city": "NYC",
+  "excluded_prefix": [
+    "JC-"
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-12-22T20:44:06+08:00",
+  "target": "departures (station_id + hour)",
+  "feature_columns": [
+    "hour",
+    "dow",
+    "month",
+    "day",
+    "is_weekend",
+    "is_holiday",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "lag_1",
+    "lag_168",
+    "lag_2",
+    "lag_24",
+    "lag_3",
+    "lag_48",
+    "roll_max_168",
+    "roll_max_24",
+    "roll_max_3",
+    "roll_mean_168",
+    "roll_mean_24",
+    "roll_mean_3",
+    "dow_hour_mean",
+    "temperature_c",
+    "precipitation_mm",
+    "windspeed_kmh",
+    "humidity_pct"
+  ],
+  "lags": [
+    1,
+    2,
+    3,
+    24,
+    48,
+    168
+  ],
+  "rolling_windows": [
+    3,
+    24,
+    168
+  ],
+  "station_limit": 300,
+  "dense_grid": true,
+  "leakage_control": "all lag/rolling features are shift(1); station static features computed on train split only",
+  "weather_assumption": "weather at target hour treated as known forecast",
+  "row_count": 2630100,
+  "time_range": [
+    "2025-11-30 17:00:00",
+    "2026-11-30 23:00:00"
+  ]
+}
