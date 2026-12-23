@@ -224,6 +224,52 @@ def station_demand_change(window_days: int = 30) -> pd.DataFrame:
     return out
 
 
+@st.cache_data(show_spinner=False, ttl=1800)
+def home_extra() -> dict:
+    """总览页新增区块的数据：热门站点、工作日/周末、高峰时段、近 30 天变化。
+
+    全部来自既有分析缓存与 `daily_demand` 聚合，不新增任何统计口径。
+    """
+    from src.analysis import cache
+
+    daily = cache.get("daily")
+    recent = {}
+    if not daily.empty:
+        d = daily.copy()
+        d["d"] = pd.to_datetime(d["d"])
+        d = d.sort_values("d")
+        last = d.tail(30)
+        prev = d.tail(60).head(30)
+        recent = {
+            "last30_total": float(last["trips"].sum()),
+            "prev30_total": float(prev["trips"].sum()),
+            "last30_avg": float(last["trips"].mean()),
+            "last_date": last["d"].max().strftime("%Y-%m-%d"),
+            "series": last[["d", "trips"]].copy(),
+        }
+        if prev["trips"].sum() > 0:
+            recent["change_pct"] = (recent["last30_total"] / recent["prev30_total"] - 1) * 100
+    return {
+        "top_departure": cache.get("top_departure").head(10),
+        "top_arrival": cache.get("top_arrival").head(10),
+        "weekday_weekend": cache.get("weekday_weekend"),
+        "peak_hours": cache.get("peak_hours"),
+        "recent": recent,
+    }
+
+
+@st.cache_data(show_spinner=False, ttl=1800)
+def snapshot_meta() -> dict:
+    """KPI 快照的生成时间，用于页面顶部“数据更新时间”。"""
+    p = project_path("reports", "aggregate_summary.json")
+    if not p.exists():
+        return {}
+    try:
+        return json.loads(Path(p).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
 def export_frame(name: str) -> pd.DataFrame:
     """报告中心使用的导出数据。"""
     if name == "stations":

@@ -15,8 +15,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from dashboard import data  # noqa: E402
-from dashboard.views import behavior, forecast, operations, overview, reports, spatial  # noqa: E402
 from dashboard.theme import apply_theme  # noqa: E402
+from dashboard.ui import components as ui  # noqa: E402
+from dashboard.ui import tokens as T  # noqa: E402
+from dashboard.views import behavior, forecast, operations, overview, reports, spatial  # noqa: E402
 from src.database.query import backend  # noqa: E402
 
 PAGES = {
@@ -29,30 +31,49 @@ PAGES = {
 }
 
 
+def _sidebar_state() -> dict:
+    """侧边栏状态卡需要的最小信息（每项都来自真实连接与快照）。"""
+    try:
+        ready = data.db_ready()
+    except Exception:  # noqa: BLE001
+        ready = False
+    months = []
+    if ready:
+        try:
+            months = data.months()
+        except Exception:  # noqa: BLE001
+            months = []
+    window = f"{months[0]} ~ {months[-1]}（{len(months)} 个月）" if months else "—"
+    snap = data.snapshot_meta() if ready else {}
+    return {
+        "ready": ready,
+        "backend": backend(),
+        "window": window,
+        "updated": ui.fmt_ts(snap.get("generated_at") or snap.get("snapshot_at")),
+    }
+
+
 def main() -> None:
     st.set_page_config(
         page_title="UrbanBike Analytics · 城市共享单车出行分析与预测",
         page_icon="🚲",
         layout="wide",
-        initial_sidebar_state="expanded",
+        initial_sidebar_state="auto",
     )
     apply_theme()
+    state = _sidebar_state()
 
     with st.sidebar:
-        st.markdown("## 🚲 UrbanBike Analytics")
-        st.caption("Citi Bike NYC · 出行需求分析与预测")
-        choice = st.radio("导航", list(PAGES.keys()), label_visibility="collapsed")
-        st.divider()
-        try:
-            ready = data.db_ready()
-        except Exception:  # noqa: BLE001
-            ready = False
-        st.caption(f"数据库：{'已连接' if ready else '未就绪'} · {backend()}")
-        ms = data.months() if ready else []
-        if ms:
-            st.caption(f"数据窗口：{ms[0]} ~ {ms[-1]}（{len(ms)} 个月）")
-        st.divider()
-        st.caption("数据来源：Citi Bike 官方公开数据（Lyft / NYC DOT）")
+        ui.brand()
+        choice = ui.nav(list(PAGES.keys()))
+        st.markdown("<div class='ub-side-sep'></div>", unsafe_allow_html=True)
+        ui.status_panel(
+            connected=state["ready"],
+            backend=state["backend"],
+            window=state["window"],
+            version=T.APP_VERSION,
+            updated=state["updated"] if state["updated"] != "—" else None,
+        )
 
     try:
         PAGES[choice]()

@@ -273,4 +273,52 @@ DB 文件 11.0 GB（含 `monthly_statistics`/`daily_demand`/`hourly_demand` 与 
 
 ### 阶段 I–J
 
-（进行中，见 `PROJECT_PROGRESS.md`）
+见 `PROJECT_PROGRESS.md`：GitHub 公开仓库 `katty99-only/urbanbike-analytics` 已发布（main 分支）。
+
+### 阶段 K：全站 UI/UX 视觉升级
+
+30. **改了 CSS 但页面没变 —— 是进程没重启，不是选择器写错**
+    Streamlit 已加载的模块不会热更新，`dashboard/ui/styles.py` 的改动只有在重启进程后才生效；
+    中间一度误判为“选择器被覆盖”，浪费了一轮排查。
+    → 规则固化：改样式 / 改模块级变量后必须 `Stop-Process python` 再启动，然后才截图验证。
+
+31. **Streamlit 1.69 的 radio DOM 与旧版不同，`:checked` 完全无效**
+    导航结构是 `stRadio → stRadioGroup → div → label[data-testid="stRadioOption"]`，
+    选中态落在 label 与父 div 的 `data-selected="true"` 上，圆点是 `div > div:first-child`。
+    → 隐藏圆点用 `label[data-testid="stRadioOption"] > div > div:first-child{display:none}`；
+    图标用 `label::before` + `mask-image` + `background-color: currentColor`，颜色随选中态自动变。
+
+32. **截图截到了“上一页的内容 + 新页的标题”**
+    Streamlit 切换页面时是流式 patch DOM，`.ub-head h1` 已经变成新页名时，下面的区块还是旧页的，
+    因此只等 h1 会截到过渡帧。
+    → 额外等待“新页首个区块标题出现” + `stStatusWidget` 消失 + 4 秒缓冲；
+    每页再各截首屏与中段两张，避免只验收了第一屏。
+
+33. **横向条形图的数值标签显示 `NaN`，且长数字被画布裁掉**
+    `text` 传成了类别列（站名），配合 `texttemplate="%{text:.1f}"` 得到 NaN；
+    改用紧凑单位后 `165,791` 仍会超出绘图区。
+    → `text=df[y]`（数值列），横向默认格式 `.4~s`（显示 `165.8k`），右侧留 58px，悬停仍给精确值。
+
+34. **数值轴 `~s` 会把 0.5 显示成 `500m`**
+    SI 前缀的 milli 让“日均需求 0.6 次”的图看起来像 500 的量级。
+    → `thousands()` 按量级选格式：`<10` 用 1 位小数、`<1000` 用整数、其余才用 SI 紧凑单位。
+
+35. **390px 下侧栏把内容挤成 120px，且折叠按钮根本不存在**
+    侧栏固定 `min-width/max-width: 268px`，在 390 视口里把主区压到 122px；同时 1.69 的窄屏
+    折叠控件不在侧栏内，用户无法打开导航。
+    → 放弃“抽屉”方案，改为 ≤760px 时 `stAppViewContainer` 纵向排列：侧栏变顶部横排胶囊导航，
+    `stMain` 设 `position: static` 回到正常流并占满宽度；同时把 `initial_sidebar_state` 改为 `auto`。
+    踩坑点：只改 `flex-direction` 不够，`stMain` 默认是绝对定位，会从 y=0 开始被顶部导航盖住，
+    必须同时 `position: static !important`。
+
+36. **内嵌 Markdown 报告把 h1 渲染成 2em，和全站字号断层**
+    `st.markdown(model_evaluation.md)` 的标题走浏览器默认样式。
+    → 给页头 h1 加 `.page-title`、区块 h3 加 `.sec-title`，再用
+    `[data-testid="stMarkdownContainer"] h1:not(.page-title)` 精确收紧正文标题与表格样式，
+    避免误伤全局标题。
+
+37. **`st.select_slider` 在 1.69 里不是 `stSelectSlider`**
+    它渲染为 `[data-testid="stSlider"]`，内部是隐藏的 `input[type=range]`（`value` 是索引，
+    `aria-valuetext` 才是真实档位）。回归脚本一开始按 `stSelectSlider` 定位，直接超时。
+    → 统一用 `[data-testid="stSlider"] input[type="range"]` + `aria-valuetext` 断言档位变化。
+

@@ -4,7 +4,7 @@
 > `docs/development_log.md`、`docs/known_limitations.md` 与 `git status`，并以真实文件与
 > 真实测试结果为准，不得仅凭本文件判断状态。
 
-最后更新：2026-12-23 13:10（UTC+8）
+最后更新：2026-12-23 22:40（UTC+8）
 
 ## 一、总体状态
 
@@ -19,7 +19,9 @@
 | 阶段 G | Streamlit 六页真实库验证（首屏 1.3–3.5 s） | COMPLETED |
 | 阶段 H | 自动化测试（42 项）与测试报告 | COMPLETED |
 | 阶段 I | 文档完善（README 已含模型结果表 + 六页真实截图） | COMPLETED |
-| 阶段 J | Git 仓库（16 个提交）与 GitHub 发布 | 本地 COMPLETED / 远端 BLOCKED（待创始人确认账号/仓库名/可见性） |
+| 阶段 J | Git 仓库与 GitHub 发布 | COMPLETED（https://github.com/katty99-only/urbanbike-analytics ，public，main） |
+| 阶段 K | 全站 UI/UX 视觉升级（设计系统 + 六页 + 三档分辨率验收） | COMPLETED |
+
 
 ## 二、阶段 A：环境检查（COMPLETED）
 
@@ -105,7 +107,7 @@
   聚合表（Parquet 口径 46,041,589）与明细（去重 46,041,094）差 495 条跨月重复 ride_id，
   到达量差 481（其中 14 条缺到达站），`hourly_demand` 覆盖 13 个月（含 202511 的 135 行边界骑行）。
 
-## 十、阶段 I：文档（IN_PROGRESS）
+## 十、阶段 I：文档（COMPLETED）
 
 - 已具备：`README.md`、`docs/architecture.md`、`docs/data_dictionary.md`、`docs/data_pipeline.md`、
   `docs/model_methodology.md`、`docs/user_guide.md`、`docs/known_limitations.md`、
@@ -115,13 +117,28 @@
 - 截图环境说明：本机无法访问 OSM/Carto 瓦片，空间页改用页面自带的「离线坐标图」视图并已在
   README 与 `docs/known_limitations.md`（3.5）中标注。
 
-## 十一、阶段 J：Git / GitHub（本地 COMPLETED / 远端 BLOCKED）
+## 十一、阶段 J：Git / GitHub（COMPLETED）
 
-- 仓库已初始化并建立 16 个分阶段提交（骨架 → ingestion → processing → database → analysis →
+- 仓库已初始化并建立 17 个分阶段提交（骨架 → ingestion → processing → database → analysis →
   models → reporting → dashboard → scripts → tests → 数据配置 → 文档 → 性能修复 → 看板收尾）。
 - 仓库内最大文件 22 KB；`data/raw`、`*.db`、`.venv`、模型二进制、分析缓存、Streamlit 日志均已忽略。
-- **需创始人拍板**：GitHub 账号、仓库名称、公开可见性；Git LFS 是否需要。
-- 待办：干净环境安装验证结果确认后执行远端创建与推送。
+- **已发布**：GitHub 账号 `katty99-only`，仓库 `urbanbike-analytics`（public，默认分支 `main`），
+  地址 https://github.com/katty99-only/urbanbike-analytics 。
+- 不含 LFS 需求（无大文件入库）。
+
+## 十一·B、阶段 K：全站 UI/UX 视觉升级（COMPLETED）
+
+- 设计系统：`dashboard/ui/{tokens,styles,components,chart_theme}.py` + `.streamlit/config.toml`；
+  `dashboard/theme.py` 降为兼容层，旧页面导入不破。
+- 六页全部重构为「页头（面包屑+chip）→ KPI 卡组 → 区块 → 图表/表格 → 口径说明」统一结构。
+- 图表统一走 Plotly 模板 `urbanbike`；新增离线坐标图、环形中心汇总、紧凑数值标注、热力图周序修正。
+- 新增分析内容（全部基于现有真实数据）：热门出发/到达 TOP 10、工作日 vs 周末、工作日高峰时段、
+  近 30 天需求与环比、特征重要性占比表、站点级误差 KPI、数据来源清单入口。
+- 响应式：≤760px 改「顶部横排导航 + 单列内容」，≤640px KPI 两列、多列纵向堆叠。
+- 验收：1440 / 1366 / 390 三档 × 6 页 = 18 组截图，横向溢出 0、console error 0；
+  功能回归 16/16 通过（`scripts/ui_regression.py` → `reports/ui_regression.json`）。
+- 报告：`reports/ui_before_audit.md`、`reports/ui_after_audit.md`、`reports/ui_visual_acceptance.md`；
+  截图：`docs/screenshots/after/`（含每页首屏与中段）。
 
 ## 十二、已知风险与阻塞
 
@@ -131,12 +148,15 @@
 | R2 | 本机到官方 S3 带宽不足 | 已用中转链路解决，SHA256 与来源已记录 |
 | R3 | 46M 行 SQLite 全表扫描慢 | 聚合表 + KPI 快照 + 分析缓存三层改造 |
 | R4 | 分析缓存重项耗时长 | 已全部补齐（26 项，41,741 行） |
-| R5 | GitHub 发布参数未确认 | 等待创始人确认后执行 |
+| R5 | GitHub 发布参数未确认 | **已解决**：`katty99-only/urbanbike-analytics`（public，main） |
 | R6 | 出行行为页冷启动偶发 ~3 分钟 | **已解决**：cProfile 证实 204/209 秒花在 AppTest 的 `require_widgets_deltas`（18 万次 `time.sleep`），并非页面本身；真实浏览器页面切换 1.3–3.5 秒 |
+| R7 | 离线底图无行政边界 | 在线瓦片可用时默认在线底图；受限网络切「离线坐标图」，已在页面与 `docs/known_limitations.md` 标注 |
+| R8 | 运营优先级得分大量封顶 100 | 属既有归一化口径（P50/P95），非视觉问题，需单独立项调整算法 |
 
 ## 十三、下一步任务（按顺序）
 
-1. 干净环境安装验证：`D:\tmp\ub-clean` 新建虚拟环境 + `pip install -r requirements.txt` + `pytest`。
-2. 向创始人确认 GitHub 参数（账号 / 仓库名 / 公开或私有 / 是否用 LFS）→ 创建仓库 → 推送 → Release。
-3. 发布后如需展示：把 `docs/screenshots/` 换成本机可访问瓦片环境下的在线底图截图。
+1. 若需对外演示：在可访问瓦片的环境下重跑 `scripts/ui_screenshots.py`，替换 `docs/screenshots/after/`。
+2. 可选：把 `use_container_width` 统一替换为 `width="stretch"`，消除 Streamlit 弃用提示。
+3. 可选：运营优先级得分改为百分位排名，提升区分度（需确认口径变更）。
+
 

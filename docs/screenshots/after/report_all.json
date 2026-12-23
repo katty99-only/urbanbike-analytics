@@ -1,0 +1,200 @@
+[
+  {
+    "width": 1440,
+    "page": "数据总览",
+    "file": "docs\\screenshots\\after\\01_overview_1440.png",
+    "file_scrolled": "docs\\screenshots\\after\\01_overview_1440_s2.png",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflow": false,
+    "wide_elements": 0,
+    "console_errors": []
+  },
+  {
+    "width": 1440,
+    "page": "出行行为分析",
+    "file": "docs\\screenshots\\after\\02_behavior_1440.png",
+    "file_scrolled": "docs\\screenshots\\after\\02_behavior_1440_s2.png",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflow": false,
+    "wide_elements": 0,
+    "console_errors": []
+  },
+  {
+    "width": 1440,
+    "page": "空间分析",
+    "file": "docs\\screenshots\\after\\03_spatial_1440.png",
+    "file_scrolled": "docs\\screenshots\\after\\03_spatial_1440_s2.png",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflow": false,
+    "wide_elements": 0,
+    "console_errors": []
+  },
+  {
+    "width": 1440,
+    "page": "需求预测",
+    "file": "docs\\screenshots\\after\\04_forecast_1440.png",
+    "file_scrolled": "docs\\screenshots\\after\\04_forecast_1440_s2.png",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflow": false,
+    "wide_elements": 0,
+    "console_errors": []
+  },
+  {
+    "width": 1440,
+    "page": "运营辅助分析",
+    "file": "docs\\screenshots\\after\\05_operations_1440.png",
+    "file_scrolled": "docs\\screenshots\\after\\05_operations_1440_s2.png",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflow": false,
+    "wide_elements": 0,
+    "console_errors": []
+  },
+  {
+    "width": 1440,
+    "page": "报告中心",
+    "file": "docs\\screenshots\\after\\06_reports_1440.png",
+    "file_scrolled": "docs\\screenshots\\after\\06_reports_1440_s2.png",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflow": false,
+    "wide_elements": 0,
+    "console_errors": []
+  },
+  {
+    "width": 1366,
+    "page": "数据总览",
+    "file": "docs\\screenshots\\after\\01_overview_1366.png",
+    "file_scrolled": "docs\\screenshots\\after\\01_overview_1366_s2.png",
+    "scrollWidth": 1366,
+    "clientWidth": 1366,
+    "overflow": false,
+    "wide_elements": 0,
+    "console_errors": []
+  },
+  {
+    "width": 1366,
+    "page": "出行行为分析",
+    "file": "docs\\screenshots\\after\\02_behavior_1366.png",
+    "file_scrolled": "docs\\screenshots\\after\\02_behavior_1366_s2.png",
+    "scrollWidth": 1366,
+    "clientWidth": 1366,
+    "overflow": false,
+    "wide_elements": 0,
+    "console_errors": []
+  },
+  {
+    "width": 1366,
+    "page": "空间分析",
+    "file": "docs\\screenshots\\after\\03_spatial_1366.png",
+    "file_scrolled": "docs\\screenshots\\after\\03_spatial_1366_s2.png",
+    "scrollWidth": 1366,
+    "clientWidth": 1366,
+    "overflow": false,
+    "wide_elements": 0,
+    "console_errors": []
+  },
+  {
+    "width": 1366,
+    "page": "需求预测",
+    "file": "docs\\screenshots\\after\\04_forecast_1366.png",
+    "file_scrolled": "docs\\screenshots\\after\\04_forecast_1366_s2.png",
+    "scrollWidth": 1366,
+    "clientWidth": 1366,
+    "overflow": false,
+    "wide_elements": 0,
+    "console_errors": []
+  },
+  {
+    "width": 1366,
+    "page": "运营辅助分析",
+    "file": "docs\\screenshots\\after\\05_operations_1366.png",
+    "file_scrolled": "docs\\screenshots\\after\\05_operations_1366_s2.png",
+    "scrollWidth": 1366,
+    "clientWidth": 1366,
+    "overflow": false,
+    "wide_elements": 0,
+    "console_errors": []
+  },
+  {
+    "width": 1366,
+    "page": "报告中心",
+    "file": "docs\\screenshots\\after\\06_reports_1366.png",
+    "file_scrolled": "docs\\screenshots\\after\\06_reports_1366_s2.png",
+    "scrollWidth": 1366,
+    "clientWidth": 1366,
+    "overflow": false,
+    "wide_elements": 0,
+    "console_errors": []
+  },
+  {
+    "width": 390,
+    "page": "数据总览",
+    "file": "docs\\screenshots\\after\\01_overview_390.png",
+    "file_scrolled": "docs\\screenshots\\after\\01_overview_390_s2.png",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "overflow": false,
+    "wide_elements": 1,
+    "console_errors": []
+  },
+  {
+    "width": 390,
+    "page": "出行行为分析",
+    "file": "docs\\screenshots\\after\\02_behavior_390.png",
+    "file_scrolled": "docs\\screenshots\\after\\02_behavior_390_s2.png",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "overflow": false,
+    "wide_elements": 0,
+    "console_errors": []
+  },
+  {
+    "width": 390,
+    "page": "空间分析",
+    "file": "docs\\screenshots\\after\\03_spatial_390.png",
+    "file_scrolled": "docs\\screenshots\\after\\03_spatial_390_s2.png",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "overflow": false,
+    "wide_elements": 0,
+    "console_errors": []
+  },
+  {
+    "width": 390,
+    "page": "需求预测",
+    "file": "docs\\screenshots\\after\\04_forecast_390.png",
+    "file_scrolled": "docs\\screenshots\\after\\04_forecast_390_s2.png",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "overflow": false,
+    "wide_elements": 1,
+    "console_errors": []
+  },
+  {
+    "width": 390,
+    "page": "运营辅助分析",
+    "file": "docs\\screenshots\\after\\05_operations_390.png",
+    "file_scrolled": "docs\\screenshots\\after\\05_operations_390_s2.png",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "overflow": false,
+    "wide_elements": 3,
+    "console_errors": []
+  },
+  {
+    "width": 390,
+    "page": "报告中心",
+    "file": "docs\\screenshots\\after\\06_reports_390.png",
+    "file_scrolled": "docs\\screenshots\\after\\06_reports_390_s2.png",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "overflow": false,
+    "wide_elements": 1,
+    "console_errors": []
+  }
+]

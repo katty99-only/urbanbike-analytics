@@ -1,0 +1,82 @@
+[
+  {
+    "check": "侧边导航包含 6 个页面",
+    "ok": true,
+    "detail": "['数据总览', '出行行为分析', '空间分析', '需求预测', '运营辅助分析', '报告中心']"
+  },
+  {
+    "check": "品牌区已渲染",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "底部系统状态卡已渲染",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "打开「数据总览」",
+    "ok": true,
+    "detail": "h1=数据总览 KPI 卡=5"
+  },
+  {
+    "check": "打开「出行行为分析」",
+    "ok": true,
+    "detail": "h1=出行行为分析 KPI 卡=4"
+  },
+  {
+    "check": "打开「空间分析」",
+    "ok": true,
+    "detail": "h1=空间分析 KPI 卡=3"
+  },
+  {
+    "check": "打开「需求预测」",
+    "ok": true,
+    "detail": "h1=需求预测 KPI 卡=3"
+  },
+  {
+    "check": "打开「运营辅助分析」",
+    "ok": true,
+    "detail": "h1=运营辅助分析 KPI 卡=4"
+  },
+  {
+    "check": "打开「报告中心」",
+    "ok": true,
+    "detail": "h1=报告中心 KPI 卡=4"
+  },
+  {
+    "check": "空间分析切换离线坐标图",
+    "ok": true,
+    "detail": "图表数 5→5"
+  },
+  {
+    "check": "需求预测调整天数后重算误差",
+    "ok": true,
+    "detail": "样本 280 条 → 样本 525 条"
+  },
+  {
+    "check": "运营辅助切换窗口后指标更新",
+    "ok": true,
+    "detail": "窗口 30→14；窗口 30 天 → 窗口 14 天"
+  },
+  {
+    "check": "报告中心 CSV 下载按钮 ≥3",
+    "ok": true,
+    "detail": "实际 3"
+  },
+  {
+    "check": "报告中心 PDF 生成按钮存在",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "check": "报告中心数据质量指标卡",
+    "ok": true,
+    "detail": "KPI 卡 4"
+  },
+  {
+    "check": "控制台无 error 级日志",
+    "ok": true,
+    "detail": "0 条："
+  }
+]
