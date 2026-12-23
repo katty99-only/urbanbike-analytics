@@ -239,6 +239,38 @@ DB 文件 11.0 GB（含 `monthly_statistics`/`daily_demand`/`hourly_demand` 与 
     并另存 `render_seconds` 字段，避免把框架开销算到应用头上。
 
 
+24. **`dashboard/pages/` 目录会被 Streamlit 当成多页应用**
+    只要页面脚本放在 `pages/` 下，Streamlit 就会在侧边栏自动生成一套英文导航（app / overview /
+    behavior …），和自己写的中文 `radio` 导航重复。
+    → 目录改名为 `dashboard/views/`，导入语句同步替换。顺带发现 `Rename-Item` 对该目录报
+    “Cannot rename… path or device name”，改用 `[System.IO.Directory]::Move()` 才成功。
+
+25. **`SELECT DISTINCT month_key FROM trips` 会多算一个月**
+    月初文件里夹带少量上月末的骑行（202511 共 135 行），按 `DISTINCT` 取月份会让侧边栏显示
+    “202512 ~ 202611（13 个月）”。
+    → `dashboard/data.py::months()` 改为优先读 `monthly_statistics`（12 行），并对 `trips` 兜底。
+
+26. **月份被当成数字画在横轴上**
+    `monthly` 缓存里的 `month` 是 `202512` 这样的整数，直接喂给 Plotly 会得到 `202.52k` 的数值轴；
+    再改成 `"2025-12"` 字符串后又被解析成日期，显示英文 `Jan 2026`。
+    → 统一转成 `YYYY-MM` 标签，并显式设置 `tickformat="%Y-%m"`、`dtick="M2"`、`tick0="2025-12-01"`，
+    刻度既对齐数据首月，又不会在窄屏堆叠。
+
+27. **Markdown 语法写进 HTML 卡片不会生效**
+    `note()` / `warn()` 输出的是 `<div>`，里面写 `**仅代表需求强度**` 会原样显示星号。
+    → HTML 内的强调一律去掉 `**`，需要加粗的直接用 CSS 类。
+
+28. **在线地图底图依赖外部瓦片服务**
+    本机 `fetch('https://tile.openstreetmap.org/...')` 与 Carto 瓦片均返回 `Failed to fetch`，
+    Plotly `scatter_map` 只剩空白底与版权署名（页面无报错，容易误判为代码 bug）。
+    → 空间页新增「底图模式」切换：`离线坐标图` 用同一份经纬度画等比例散点与 OD 连线，
+    完全不依赖外部服务；README 与 `known_limitations.md` 3.5 均已说明。
+
+29. **截图宽 1067 而视口 711 曾让人以为是横向溢出**
+    内置浏览器 `screenshot({full:true})` 会按整页高度拼接，且带 1.5 倍缩放；同时 Streamlit 在
+    窄屏下把侧栏改成浮层，主内容被压在下层，看起来像“左侧被裁”。
+    → 用 `scrollWidth == clientWidth` 判定并没有真实横向溢出；截图统一改为折叠侧栏后的视口截图。
+
 ### 阶段 I–J
 
 （进行中，见 `PROJECT_PROGRESS.md`）

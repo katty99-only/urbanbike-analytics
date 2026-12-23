@@ -3,7 +3,7 @@
     {
       "page": "数据总览",
       "ok": true,
-      "render_seconds": 1.29,
+      "render_seconds": 1.3,
       "exceptions": [],
       "error_boxes": [],
       "markdown_blocks": 12,
@@ -14,7 +14,7 @@
     {
       "page": "出行行为分析",
       "ok": true,
-      "render_seconds": 1.46,
+      "render_seconds": 1.44,
       "exceptions": [],
       "error_boxes": [],
       "markdown_blocks": 10,
@@ -36,7 +36,7 @@
     {
       "page": "需求预测",
       "ok": true,
-      "render_seconds": 1.6,
+      "render_seconds": 1.61,
       "exceptions": [],
       "error_boxes": [],
       "markdown_blocks": 12,
@@ -47,7 +47,7 @@
     {
       "page": "运营辅助分析",
       "ok": true,
-      "render_seconds": 3.26,
+      "render_seconds": 3.23,
       "exceptions": [],
       "error_boxes": [],
       "markdown_blocks": 13,
@@ -58,7 +58,7 @@
     {
       "page": "报告中心",
       "ok": true,
-      "render_seconds": 1.86,
+      "render_seconds": 1.87,
       "exceptions": [],
       "error_boxes": [],
       "markdown_blocks": 11,

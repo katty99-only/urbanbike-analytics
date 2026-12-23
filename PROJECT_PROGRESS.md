@@ -4,7 +4,7 @@
 > `docs/development_log.md`、`docs/known_limitations.md` 与 `git status`，并以真实文件与
 > 真实测试结果为准，不得仅凭本文件判断状态。
 
-最后更新：2026-12-23 00:30（UTC+8）
+最后更新：2026-12-23 13:10（UTC+8）
 
 ## 一、总体状态
 
@@ -18,8 +18,8 @@
 | 阶段 F | 机器学习预测（5 模型全量训练 + 推理验收） | COMPLETED |
 | 阶段 G | Streamlit 六页真实库验证（首屏 1.3–3.5 s） | COMPLETED |
 | 阶段 H | 自动化测试（42 项）与测试报告 | COMPLETED |
-| 阶段 I | 文档完善（README 待补截图与结果表） | IN_PROGRESS |
-| 阶段 J | Git 仓库（已建 12 个提交）与 GitHub 发布 | BLOCKED（待创始人确认账号/仓库名/可见性） |
+| 阶段 I | 文档完善（README 已含模型结果表 + 六页真实截图） | COMPLETED |
+| 阶段 J | Git 仓库（16 个提交）与 GitHub 发布 | 本地 COMPLETED / 远端 BLOCKED（待创始人确认账号/仓库名/可见性） |
 
 ## 二、阶段 A：环境检查（COMPLETED）
 
@@ -110,15 +110,18 @@
 - 已具备：`README.md`、`docs/architecture.md`、`docs/data_dictionary.md`、`docs/data_pipeline.md`、
   `docs/model_methodology.md`、`docs/user_guide.md`、`docs/known_limitations.md`、
   `docs/development_log.md`（已追加阶段 E–H 的 11 条真实踩坑）。
-- 待办：README 补真实模型结果表与界面截图（AppTest 不产出图片，需真实浏览器截图）。
+- README 已补：5 模型实测对比表（XGBoost MAE 2.937 / R² 0.801，较基线降 28.3%）、特征重要性、
+  误差分解，以及六页真实界面截图（`docs/screenshots/`）。
+- 截图环境说明：本机无法访问 OSM/Carto 瓦片，空间页改用页面自带的「离线坐标图」视图并已在
+  README 与 `docs/known_limitations.md`（3.5）中标注。
 
-## 十一、阶段 J：Git / GitHub（BLOCKED）
+## 十一、阶段 J：Git / GitHub（本地 COMPLETED / 远端 BLOCKED）
 
-- 仓库已初始化并建立 12 个分阶段提交（骨架 → ingestion → processing → database → analysis →
-  models → reporting → dashboard → scripts → tests → 数据配置 → 文档）。
-- 仓库内最大文件 22 KB；`data/raw`、`*.db`、`.venv`、模型二进制、分析缓存均已忽略。
+- 仓库已初始化并建立 16 个分阶段提交（骨架 → ingestion → processing → database → analysis →
+  models → reporting → dashboard → scripts → tests → 数据配置 → 文档 → 性能修复 → 看板收尾）。
+- 仓库内最大文件 22 KB；`data/raw`、`*.db`、`.venv`、模型二进制、分析缓存、Streamlit 日志均已忽略。
 - **需创始人拍板**：GitHub 账号、仓库名称、公开可见性；Git LFS 是否需要。
-- 待办：干净环境安装验证（`pip install -r requirements.txt` + `pytest`）后再推送。
+- 待办：干净环境安装验证结果确认后执行远端创建与推送。
 
 ## 十二、已知风险与阻塞
 
@@ -129,12 +132,11 @@
 | R3 | 46M 行 SQLite 全表扫描慢 | 聚合表 + KPI 快照 + 分析缓存三层改造 |
 | R4 | 分析缓存重项耗时长 | 已全部补齐（26 项，41,741 行） |
 | R5 | GitHub 发布参数未确认 | 等待创始人确认后执行 |
-| R6 | 出行行为页冷启动偶发 ~3 分钟 | 未定位到具体调用，待 cProfile；其余五页 4–9 秒 |
+| R6 | 出行行为页冷启动偶发 ~3 分钟 | **已解决**：cProfile 证实 204/209 秒花在 AppTest 的 `require_widgets_deltas`（18 万次 `time.sleep`），并非页面本身；真实浏览器页面切换 1.3–3.5 秒 |
 
 ## 十三、下一步任务（按顺序）
 
-1. 用 cProfile 定位出行行为页的 3 分钟耗时（R6），修掉后复跑 `scripts/verify_dashboard.py`。
-2. 真实浏览器截图六页，写入 README（含模型结果表）。
-3. 干净环境安装验证：新虚拟环境 `pip install -r requirements.txt` + `pytest` 全绿。
-4. 向创始人确认 GitHub 参数 → 创建仓库 → 推送 → Release。
+1. 干净环境安装验证：`D:\tmp\ub-clean` 新建虚拟环境 + `pip install -r requirements.txt` + `pytest`。
+2. 向创始人确认 GitHub 参数（账号 / 仓库名 / 公开或私有 / 是否用 LFS）→ 创建仓库 → 推送 → Release。
+3. 发布后如需展示：把 `docs/screenshots/` 换成本机可访问瓦片环境下的在线底图截图。
 
