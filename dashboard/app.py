@@ -15,7 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from dashboard import data  # noqa: E402
-from dashboard.pages import behavior, forecast, operations, overview, reports, spatial  # noqa: E402
+from dashboard.views import behavior, forecast, operations, overview, reports, spatial  # noqa: E402
 from dashboard.theme import apply_theme  # noqa: E402
 from src.database.query import backend  # noqa: E402
 

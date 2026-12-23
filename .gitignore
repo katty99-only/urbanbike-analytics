@@ -49,3 +49,6 @@ reports/*.out
 tmp/
 .DS_Store
 Thumbs.db
+
+# Streamlit local logs
+reports/streamlit.*

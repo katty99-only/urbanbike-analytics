@@ -83,6 +83,9 @@ def render() -> None:
         cols[3].metric("保留率", f"{summary.get('retention_rate', 0) * 100:.2f}%")
         per = pd.DataFrame(summary.get("per_month", []))
         if not per.empty:
+            per = per.copy()
+            per["month"] = per["month"].astype(str).str.replace(
+                r"^(\d{4})(\d{2})$", r"\1-\2", regex=True)
             st.dataframe(
                 per.rename(columns={
                     "month": "月份", "rows_read": "原始行数", "rows_kept": "保留行数",

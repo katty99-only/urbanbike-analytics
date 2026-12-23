@@ -35,6 +35,15 @@ def db_ready() -> bool:
 
 @st.cache_data(show_spinner=False, ttl=1800)
 def months() -> list[str]:
+    """数据窗口月份。
+
+    读 `monthly_statistics`（12 行，毫秒级），而不是 `SELECT DISTINCT month_key FROM trips`
+    （4600 万行扫表）；也避免把月初文件里上月末的零星骑行算成“多出来的一个月”。
+    """
+    if "monthly_statistics" in table_names():
+        df = query_df("SELECT month_key FROM monthly_statistics ORDER BY month_key")
+        if not df.empty:
+            return df["month_key"].astype(str).tolist()
     df = query_df("SELECT DISTINCT month_key FROM trips ORDER BY month_key")
     return df["month_key"].tolist() if not df.empty else []
 

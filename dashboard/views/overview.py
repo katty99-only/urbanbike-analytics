@@ -40,7 +40,10 @@ def render() -> None:
     st.write("")
     left, right = st.columns([2, 1])
     with left:
-        st.plotly_chart(charts.line(d["monthly"], "month", "trips", "月度骑行量趋势", y_title="骑行次数"),
+        m = d["monthly"].copy()
+        m["month_label"] = m["month"].astype(str).str.replace(r"^(\d{4})(\d{2})$", r"\1-\2", regex=True)
+        st.plotly_chart(charts.line(m, "month_label", "trips", "月度骑行量趋势", y_title="骑行次数",
+                                    month_x=True),
                         use_container_width=True)
     with right:
         st.plotly_chart(charts.donut(d["user_share"], "user_type", "trips", "用户类型构成"),

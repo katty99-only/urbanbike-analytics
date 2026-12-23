@@ -1,6 +1,6 @@
 # 测试报告
 
-生成时间：2026-12-23T00:21:25+08:00
+生成时间：2026-12-23T13:05:01+08:00
 
 ## 汇总
 
@@ -11,7 +11,7 @@
 | 失败 | 0 |
 | 错误 | 0 |
 | 跳过 | 0 |
-| 总耗时（秒） | 4.71 |
+| 总耗时（秒） | 3.46 |
 
 运行命令：`python -m pytest -q tests`（逐用例结果见 `reports/test_results.json`）
 
@@ -20,47 +20,47 @@
 | 模块 | 用例 | 结果 | 耗时(s) |
 | --- | --- | --- | ---: |
 | tests | `test_clean_chunk_filters_and_flags` | PASS | 0.02 |
-| tests | `test_duration_and_derived_columns` | PASS | 0.02 |
-| tests | `test_legacy_column_mapping` | PASS | 0.07 |
-| tests | `test_out_of_bbox_is_not_dropped_but_nulled` | PASS | 0.01 |
-| tests | `test_db_not_ready_with_empty_db` | PASS | 0.11 |
+| tests | `test_duration_and_derived_columns` | PASS | 0.01 |
+| tests | `test_legacy_column_mapping` | PASS | 0.04 |
+| tests | `test_out_of_bbox_is_not_dropped_but_nulled` | PASS | 0.02 |
+| tests | `test_db_not_ready_with_empty_db` | PASS | 0.07 |
 | tests | `test_db_ready_with_seeded` | PASS | 0.02 |
-| tests | `test_page_has_render[dashboard.pages.behavior]` | PASS | 0.00 |
-| tests | `test_page_has_render[dashboard.pages.forecast]` | PASS | 0.00 |
-| tests | `test_page_has_render[dashboard.pages.operations]` | PASS | 0.00 |
-| tests | `test_page_has_render[dashboard.pages.overview]` | PASS | 0.00 |
-| tests | `test_page_has_render[dashboard.pages.reports]` | PASS | 0.00 |
-| tests | `test_page_has_render[dashboard.pages.spatial]` | PASS | 0.00 |
-| tests | `test_page_modules_import[dashboard.components.charts]` | PASS | 0.16 |
+| tests | `test_page_has_render[dashboard.views.behavior]` | PASS | 0.00 |
+| tests | `test_page_has_render[dashboard.views.forecast]` | PASS | 0.00 |
+| tests | `test_page_has_render[dashboard.views.operations]` | PASS | 0.00 |
+| tests | `test_page_has_render[dashboard.views.overview]` | PASS | 0.00 |
+| tests | `test_page_has_render[dashboard.views.reports]` | PASS | 0.00 |
+| tests | `test_page_has_render[dashboard.views.spatial]` | PASS | 0.00 |
+| tests | `test_page_modules_import[dashboard.components.charts]` | PASS | 0.15 |
 | tests | `test_page_modules_import[dashboard.data]` | PASS | 0.02 |
-| tests | `test_page_modules_import[dashboard.pages.behavior]` | PASS | 0.01 |
-| tests | `test_page_modules_import[dashboard.pages.forecast]` | PASS | 0.01 |
-| tests | `test_page_modules_import[dashboard.pages.operations]` | PASS | 0.01 |
-| tests | `test_page_modules_import[dashboard.pages.overview]` | PASS | 0.01 |
-| tests | `test_page_modules_import[dashboard.pages.reports]` | PASS | 0.01 |
-| tests | `test_page_modules_import[dashboard.pages.spatial]` | PASS | 0.01 |
-| tests | `test_page_modules_import[dashboard.theme]` | PASS | 2.02 |
-| tests | `test_build_aggregates_from_parquet` | PASS | 0.62 |
+| tests | `test_page_modules_import[dashboard.theme]` | PASS | 1.99 |
+| tests | `test_page_modules_import[dashboard.views.behavior]` | PASS | 0.00 |
+| tests | `test_page_modules_import[dashboard.views.forecast]` | PASS | 0.00 |
+| tests | `test_page_modules_import[dashboard.views.operations]` | PASS | 0.00 |
+| tests | `test_page_modules_import[dashboard.views.overview]` | PASS | 0.00 |
+| tests | `test_page_modules_import[dashboard.views.reports]` | PASS | 0.00 |
+| tests | `test_page_modules_import[dashboard.views.spatial]` | PASS | 0.00 |
+| tests | `test_build_aggregates_from_parquet` | PASS | 0.16 |
 | tests | `test_insert_and_query` | PASS | 0.02 |
 | tests | `test_primary_key_prevents_duplicate` | PASS | 0.02 |
 | tests | `test_seeded_aggregates` | PASS | 0.02 |
-| tests | `test_tables_created` | PASS | 0.01 |
+| tests | `test_tables_created` | PASS | 0.02 |
 | tests | `test_calendar_features` | PASS | 0.01 |
-| tests | `test_dense_hourly_grid` | PASS | 0.04 |
+| tests | `test_dense_hourly_grid` | PASS | 0.03 |
 | tests | `test_feature_columns_include_calendar_and_lags` | PASS | 0.04 |
 | tests | `test_lag_features_use_only_past` | PASS | 0.28 |
 | tests | `test_baseline_learns_station_level_mean` | PASS | 0.01 |
 | tests | `test_metrics_values` | PASS | 0.02 |
 | tests | `test_station_static_features_from_train_only` | PASS | 0.01 |
 | tests | `test_time_split_is_chronological` | PASS | 0.01 |
-| tests | `test_load_model_returns_version_matching_metadata` | PASS | 0.93 |
+| tests | `test_load_model_returns_version_matching_metadata` | PASS | 0.30 |
 | tests | `test_metadata_contains_required_fields` | PASS | 0.00 |
 | tests | `test_missing_feature_raises` | PASS | 0.01 |
 | tests | `test_predict_frame_shape_and_columns` | PASS | 0.01 |
 | tests | `test_prediction_correlation_with_history` | PASS | 0.01 |
 | tests | `test_predictions_are_finite_and_non_negative` | PASS | 0.02 |
-| tests | `test_build_pdf_report` | PASS | 0.11 |
-| tests | `test_build_quality_reports` | PASS | 0.02 |
+| tests | `test_build_pdf_report` | PASS | 0.09 |
+| tests | `test_build_quality_reports` | PASS | 0.01 |
 
 所有用例通过，无失败项。
 

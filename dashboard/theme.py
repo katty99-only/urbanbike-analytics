@@ -23,7 +23,7 @@ PALETTE = ["#1F6FEB", "#F2994A", "#2E9E6B", "#8E6FD8", "#D64545", "#12A5B8"]
 
 CSS = """
 <style>
-    .block-container {padding-top: 1.6rem; padding-bottom: 2.5rem; max-width: 1400px;}
+    .block-container {padding-top: 3.2rem; padding-bottom: 2.5rem; max-width: 1400px;}
     h1, h2, h3 {font-family: "Segoe UI", "Microsoft YaHei", sans-serif; color: #0F172A;}
     h1 {font-size: 1.75rem !important; font-weight: 650; margin-bottom: .2rem;}
     h2 {font-size: 1.25rem !important; font-weight: 600; margin-top: 1.2rem;}
@@ -32,7 +32,9 @@ CSS = """
     .ub-kpi {background: #fff; border: 1px solid #E6EAF0; border-radius: 14px;
              padding: 16px 18px; box-shadow: 0 1px 2px rgba(16,24,40,.04); height: 100%;}
     .ub-kpi .label {color: #6B7280; font-size: .78rem; letter-spacing: .02em; margin-bottom: 6px;}
-    .ub-kpi .value {color: #0F172A; font-size: 1.55rem; font-weight: 680; line-height: 1.2;}
+    .ub-kpi .value {color: #0F172A; font-size: clamp(0.92rem, 2.2vw, 1.55rem);
+                    font-weight: 680; line-height: 1.2; white-space: nowrap;
+                    font-variant-numeric: tabular-nums;}
     .ub-kpi .hint {color: #8A94A6; font-size: .74rem; margin-top: 6px;}
     .ub-note {background: #F7F9FC; border-left: 3px solid #1F6FEB; padding: 10px 14px;
                border-radius: 6px; color: #334155; font-size: .84rem;}
@@ -44,7 +46,8 @@ CSS = """
     .ub-footer {color: #98A2B3; font-size: .75rem; margin-top: 2rem;}
     @media (max-width: 900px) {
         .block-container {padding-left: .8rem; padding-right: .8rem;}
-        .ub-kpi .value {font-size: 1.25rem;}
+        .ub-kpi {padding: 12px 12px;}
+        .ub-kpi .label, .ub-kpi .hint {font-size: .7rem;}
     }
 </style>
 """

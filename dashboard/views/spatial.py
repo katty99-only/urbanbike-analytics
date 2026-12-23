@@ -30,13 +30,21 @@ def render() -> None:
         st.metric("OD 流向数（≥30 次）", fmt_int(len(d["od"])))
 
     st.markdown("#### 站点地图")
-    top_n = st.slider("显示站点数量（按总骑行量排序）", 50, min(1500, len(stations)), 400, step=50)
+    ctl1, ctl2 = st.columns([1, 2])
+    with ctl1:
+        basemap = st.radio(
+            "底图模式", ["在线底图", "离线坐标图"], index=0, horizontal=False,
+            help="在线底图需要能访问 OpenStreetMap / Carto 瓦片服务；内网或受限网络请切换为离线坐标图。",
+        )
+    with ctl2:
+        top_n = st.slider("显示站点数量（按总骑行量排序）", 50, min(1500, len(stations)), 400, step=50)
     sub = stations.head(top_n)
-    st.plotly_chart(
-        charts.scatter_map(sub, "lat", "lng", "total_trips", name="station_name",
-                           hover=["total_trips", "departures", "arrivals"]),
-        use_container_width=True,
-    )
+    if basemap == "在线底图":
+        fig_stations = charts.scatter_map(sub, "lat", "lng", "total_trips", name="station_name",
+                                          hover=["total_trips", "departures", "arrivals"])
+    else:
+        fig_stations = charts.scatter_static(sub, "lat", "lng", "total_trips", name="station_name")
+    st.plotly_chart(fig_stations, use_container_width=True)
 
     st.markdown("#### 热门站点排名")
     c4, c5 = st.columns(2)
@@ -54,8 +62,12 @@ def render() -> None:
     if od.empty:
         empty_state("暂无满足阈值的 OD 流向")
     else:
-        st.plotly_chart(charts.od_map(od, top_n=100), use_container_width=True)
-        st.caption("连线为起终点直线示意，非实际骑行路径；线宽代表流量大小。")
+        if basemap == "在线底图":
+            st.plotly_chart(charts.od_map(od, top_n=100), use_container_width=True)
+            st.caption("连线为起终点直线示意，非实际骑行路径；线宽代表流量大小。")
+        else:
+            st.plotly_chart(charts.od_static(od, top_n=100), use_container_width=True)
+            st.caption("离线坐标图：横轴经度、纵轴纬度，等比例绘制；连线为起终点直线示意，非实际骑行路径。")
         st.dataframe(
             d["od"].head(15).rename(columns={
                 "origin_id": "出发站 ID", "dest_id": "到达站 ID", "trips": "骑行次数",

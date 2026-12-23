@@ -9,11 +9,18 @@ from dashboard.theme import NEUTRAL, PALETTE, PRIMARY
 
 
 def line(df: pd.DataFrame, x: str, y: str, title: str = "", color: str | None = None,
-         y_title: str = "", height: int = 320) -> go.Figure:
+         y_title: str = "", height: int = 320, month_x: bool = False) -> go.Figure:
     fig = px.line(df, x=x, y=y, color=color, title=title, markers=False,
                   color_discrete_sequence=PALETTE)
     fig.update_traces(line=dict(width=2.2))
     fig.update_layout(height=height, yaxis_title=y_title, xaxis_title="", hovermode="x unified")
+    if month_x:
+        # 形如 "2025-12" 的月份标签：按时间轴每隔 2 个月刻度，标签统一 YYYY-MM，避免窄屏堆叠
+        fig.update_xaxes(tickformat="%Y-%m", hoverformat="%Y-%m", dtick="M2", tick0="2025-12-01")
+    if color:
+        # 多系列时把图例放到绘图区下方，避免与标题重叠
+        fig.update_layout(legend=dict(orientation="h", yanchor="top", y=-0.18, x=0),
+                          margin=dict(b=50))
     return fig
 
 
@@ -122,6 +129,50 @@ def od_map(od: pd.DataFrame, height: int = 560, top_n: int = 120) -> go.Figure:
         map=dict(style="open-street-map", center=dict(lat=40.73, lon=-73.97), zoom=10.2),
         height=height, margin=dict(l=0, r=0, t=0, b=0),
     )
+    return fig
+
+
+def scatter_static(df: pd.DataFrame, lat: str, lng: str, size: str, name: str = "",
+                   height: int = 520, color: str | None = None) -> go.Figure:
+    """离线坐标散点图：不使用任何在线瓦片，仅按经纬度作图。
+
+    用于无法访问 OSM/Carto 瓦片服务的网络环境（底图会留白）时替代地图。
+    """
+    kwargs: dict = dict(x=lng, y=lat, size=size, height=height,
+                        color_continuous_scale=[[0, "#C9DCF8"], [1, "#1F6FEB"]], size_max=22)
+    if name:
+        kwargs["hover_name"] = name
+    if color is None:
+        kwargs["color"] = size
+    fig = px.scatter(df, **kwargs)
+    fig.update_traces(marker=dict(opacity=0.8))
+    fig.update_layout(margin=dict(l=10, r=10, t=10, b=10),
+                      xaxis_title="经度", yaxis_title="纬度")
+    fig.update_yaxes(scaleanchor="x", scaleratio=1)   # 等比例坐标，避免形状被拉伸
+    return fig
+
+
+def od_static(od: pd.DataFrame, height: int = 520, top_n: int = 120) -> go.Figure:
+    """离线 OD 流向图：经纬度平面上的起终点连线。"""
+    d = od.head(top_n)
+    fig = go.Figure()
+    max_trips = max(d["trips"].max(), 1) if len(d) else 1
+    for _, r in d.iterrows():
+        fig.add_trace(go.Scatter(
+            x=[r["o_lng"], r["d_lng"], None], y=[r["o_lat"], r["d_lat"], None],
+            mode="lines",
+            line=dict(width=1 + 4 * (r["trips"] / max_trips), color="rgba(31,111,235,0.55)"),
+            hoverinfo="skip", showlegend=False,
+        ))
+    fig.add_trace(go.Scatter(
+        x=d["o_lng"], y=d["o_lat"], mode="markers",
+        marker=dict(size=5, color=PRIMARY),
+        text=[f"{o} → {s}：{n:,} 次" for o, s, n in zip(d["origin_id"], d["dest_id"], d["trips"])],
+        hoverinfo="text", showlegend=False,
+    ))
+    fig.update_layout(height=height, margin=dict(l=10, r=10, t=10, b=10),
+                      xaxis_title="经度", yaxis_title="纬度")
+    fig.update_yaxes(scaleanchor="x", scaleratio=1)
     return fig
 
 

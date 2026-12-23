@@ -49,7 +49,7 @@ def render() -> None:
             )
         best_row = cmp_df.sort_values("test_mae").iloc[0]
         note(
-            f"以测试集 MAE 为准，**{best_row['model']}** 表现最好（MAE={best_row['test_mae']:.3f}，"
+            f"以测试集 MAE 为准，{best_row['model']} 表现最好（MAE={best_row['test_mae']:.3f}，"
             f"RMSE={best_row['test_rmse']:.3f}，R²={best_row['test_r2']:.3f}）。"
             "基线为“站点 × 星期 × 小时历史均值”，全部模型使用同一时间切分，未随机打乱。"
         )
@@ -110,5 +110,5 @@ def render() -> None:
     note(
         "预测目标为“某站点某小时的出发骑行次数”。特征仅使用目标时刻之前可观测的历史需求、"
         "日历特征与目标小时天气（视为已知预报），所有滞后与滚动特征均 shift(1) 以避免数据泄漏。"
-        "本页展示的是**已训练模型的真实测试集预测值**，没有任何随机或占位数据。"
+        "本页展示的是已训练模型的真实测试集预测值，没有任何随机或占位数据。"
     )

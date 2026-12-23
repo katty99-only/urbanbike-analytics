@@ -10,12 +10,12 @@ PAGE_MODULES = [
     "dashboard.theme",
     "dashboard.data",
     "dashboard.components.charts",
-    "dashboard.pages.overview",
-    "dashboard.pages.behavior",
-    "dashboard.pages.spatial",
-    "dashboard.pages.forecast",
-    "dashboard.pages.operations",
-    "dashboard.pages.reports",
+    "dashboard.views.overview",
+    "dashboard.views.behavior",
+    "dashboard.views.spatial",
+    "dashboard.views.forecast",
+    "dashboard.views.operations",
+    "dashboard.views.reports",
 ]
 
 
@@ -26,8 +26,8 @@ def test_page_modules_import(name):
 
 
 @pytest.mark.parametrize("name", [
-    "dashboard.pages.overview", "dashboard.pages.behavior", "dashboard.pages.spatial",
-    "dashboard.pages.forecast", "dashboard.pages.operations", "dashboard.pages.reports",
+    "dashboard.views.overview", "dashboard.views.behavior", "dashboard.views.spatial",
+    "dashboard.views.forecast", "dashboard.views.operations", "dashboard.views.reports",
 ])
 def test_page_has_render(name):
     mod = importlib.import_module(name)
