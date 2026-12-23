@@ -221,6 +221,24 @@ DB 文件 11.0 GB（含 `monthly_statistics`/`daily_demand`/`hourly_demand` 与 
     `*.db-shm`（WAL 共享内存）、`artifacts/models/*.txt`（LightGBM 2.3 MB 文本模型）、
     `reports/analysis/`（可重建缓存）都没忽略。→ 补齐后仓库内最大文件 22 KB。
 
-### 阶段 E–J
+22. **测试污染了真实 KPI 快照 → 首屏 156 秒**
+    `tests/test_database.py::test_build_aggregates_from_parquet` 把 `processed_dir` 指向了
+    临时目录，却没管 `build_aggregates()` 内部写 `reports/aggregate_summary.json` 的那一行，
+    于是每跑一次测试，真实的 KPI 快照就被 1 个月 / 2 个站点的样例数据覆盖。
+    `overview.overall_summary()` 校验快照发现合计不符 → 回退实时计算 →
+    `SELECT ... ORDER BY duration_minutes LIMIT 1 OFFSET count/2` 在 4600 万行上耗时
+    **156 秒**，这就是“行为页 3 分钟”的真正原因（cProfile 里 204 秒都是 AppTest 在等脚本跑完）。
+    → `build_aggregates(months, summary_path=None)` 增加可指定落盘路径，测试传 `tmp_path`；
+    并用 SHA256 前后比对确认测试不再改动真实快照；重跑 `scripts/build_kpi_snapshot.py`（157 秒）
+    重建快照后，`overall_summary()` 从 156 秒降到 **1.3 秒**，六页首屏 1.3–3.5 秒。
+
+23. **AppTest 的耗时不能当作页面性能**
+    排查过程中发现 `local_script_runner.require_widgets_deltas` 里有 18 万次 `time.sleep(0.001)`，
+    累计 204 秒——那是测试框架在轮询脚本是否结束，不是页面代码慢。
+    → `scripts/verify_dashboard.py` 改为只统计“页面切换”那一次 `run()` 的耗时，
+    并另存 `render_seconds` 字段，避免把框架开销算到应用头上。
+
+
+### 阶段 I–J
 
 （进行中，见 `PROJECT_PROGRESS.md`）

@@ -16,7 +16,7 @@
 | 阶段 D | 数据库建设与装载（46,041,094 行） | COMPLETED |
 | 阶段 E | 数据分析模块（26 项缓存 + 11 张图 + 报告） | COMPLETED |
 | 阶段 F | 机器学习预测（5 模型全量训练 + 推理验收） | COMPLETED |
-| 阶段 G | Streamlit 六页真实库验证 | COMPLETED（性能待优化，见 R6） |
+| 阶段 G | Streamlit 六页真实库验证（首屏 1.3–3.5 s） | COMPLETED |
 | 阶段 H | 自动化测试（42 项）与测试报告 | COMPLETED |
 | 阶段 I | 文档完善（README 待补截图与结果表） | IN_PROGRESS |
 | 阶段 J | Git 仓库（已建 12 个提交）与 GitHub 发布 | BLOCKED（待创始人确认账号/仓库名/可见性） |
@@ -93,8 +93,9 @@
   1. `px.scatter_mapbox` 在 plotly 7 已移除 → 改 `scatter_map` / `Scattermap` / `layout.map`；
   2. `change_pct` 因 `pd.NA` 退化为 object，运营页 `nlargest` 报错 → 改 numpy 计算 + float64；
   3. `db_ready()` 用 `COUNT(*)` 探测导致首屏 2–3 分钟 → 改读 `monthly_statistics`。
-- **遗留（R6）**：出行行为页在某次冷启动下仍约 3 分钟，尚未定位到具体调用，
-  下一步用 cProfile 定位；其余五页 4–9 秒。
+- **性能（已解决，原 R6）**：首屏曾 156 秒，根因是测试覆盖了 `reports/aggregate_summary.json`
+  （KPI 快照），页面回退到实时算“46M 行中位数”。修复后快照命中，`overall_summary()` 1.3 秒，
+  六页渲染 1.29 / 1.76 / 1.50 / 3.47 / 3.17 / 2.00 秒（见 `reports/dashboard_check.json` 的 `render_seconds`）。
 
 ## 九、阶段 H：测试（COMPLETED）
 

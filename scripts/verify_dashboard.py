@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,14 +24,17 @@ PAGES = ["数据总览", "出行行为分析", "空间分析", "需求预测", "
 
 def check_page(page: str, timeout: float) -> dict:
     at = AppTest.from_file(str(ROOT / "dashboard" / "app.py"), default_timeout=timeout)
-    at.run()
+    at.run()  # 首屏（数据总览）；AppTest 首次运行含组件扫描，不计入页面耗时
+    t0 = time.time()
     at.radio[0].set_value(page).run()
+    elapsed = round(time.time() - t0, 2)
     errors = [str(e.value) for e in at.exception]
     # 页面内兜底会用 st.error 输出，也视为异常
     st_errors = [e.value for e in at.error]
     return {
         "page": page,
         "ok": not errors and not st_errors,
+        "render_seconds": elapsed,
         "exceptions": errors,
         "error_boxes": st_errors,
         "markdown_blocks": len(at.markdown),
@@ -49,8 +53,8 @@ def main() -> int:
         except Exception as exc:  # noqa: BLE001
             results.append({"page": page, "ok": False, "exceptions": [f"{type(exc).__name__}: {exc}"]})
         r = results[-1]
-        print(f"  {'OK ' if r['ok'] else 'FAIL'} charts={r.get('charts')} metrics={r.get('metrics')} "
-              f"tables={r.get('dataframes')}")
+        print(f"  {'OK ' if r['ok'] else 'FAIL'} {r.get('render_seconds')}s "
+              f"charts={r.get('charts')} metrics={r.get('metrics')} tables={r.get('dataframes')}")
         for e in r.get("exceptions", []):
             print("   !", e[:300])
 

@@ -107,7 +107,7 @@ def test_build_aggregates_from_parquet(temp_db, tmp_path, monkeypatch):
     _write_month_parquet(processed, "202601")
     monkeypatch.setitem(get_config()["data"], "processed_dir", str(processed))
 
-    summary = build_aggregates(["202601"])
+    summary = build_aggregates(["202601"], summary_path=tmp_path / "aggregate_summary.json")
     assert summary["monthly_rows"] == 1
     assert summary["daily_rows"] >= 2
     assert summary["hourly_rows"] >= 2

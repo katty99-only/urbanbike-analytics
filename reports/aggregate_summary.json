@@ -1,12 +1,16 @@
 {
-  "generated_at": "2026-12-23T00:21:23+08:00",
-  "months": [
-    "202601"
-  ],
-  "stations": 2,
-  "stations_with_coords": 2,
-  "daily_rows": 6,
-  "hourly_rows": 6,
-  "hourly_station_limit": 300,
-  "monthly_rows": 1
+  "generated_at": "2026-12-23T12:45:16+08:00",
+  "months_count": 12,
+  "total_trips_agg": 46041589,
+  "kpi": {
+    "total_trips": 46041589,
+    "avg_daily_trips": 126141.33972602739,
+    "avg_monthly_trips": 3836799.0833333335,
+    "avg_duration_minutes": 12.773543774101082,
+    "median_duration_minutes": 9.10556697845459,
+    "active_days": 365,
+    "active_stations": 2511,
+    "months": 12
+  },
+  "note": "整体中位数需要全表排序，装载后一次性算出并快照；若月中重跑装载导致合计变化，overall_summary 会自动退回实时计算。"
 }

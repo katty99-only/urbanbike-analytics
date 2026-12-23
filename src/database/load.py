@@ -204,8 +204,13 @@ def _top_stations(months: list[str], limit: int) -> set[str]:
     return {k for k, _ in ranked}
 
 
-def build_aggregates(months: list[str] | None = None) -> dict[str, Any]:
-    """从清洗后的 Parquet 重建聚合表（stations/daily/hourly/monthly）。"""
+def build_aggregates(months: list[str] | None = None, summary_path: str | Path | None = None) -> dict[str, Any]:
+    """从清洗后的 Parquet 重建聚合表（stations/daily/hourly/monthly）。
+
+    `summary_path` 可指定聚合摘要的落盘位置；测试必须传入临时路径，
+    否则会用小样本覆盖真实的 `reports/aggregate_summary.json`（曾发生，导致
+    KPI 快照被污染、首屏退回 156 秒的全表排序）。
+    """
     months = months or available_months()
     if not months:
         raise RuntimeError("没有可用的清洗后数据，请先运行清洗")
@@ -361,7 +366,8 @@ def build_aggregates(months: list[str] | None = None) -> dict[str, Any]:
         "hourly_station_limit": station_limit,
         "monthly_rows": len(monthly_rows),
     }
-    out = project_path("reports", "aggregate_summary.json")
+    out = Path(summary_path) if summary_path else project_path("reports", "aggregate_summary.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     LOG.info("聚合完成：%s", summary)
     return summary

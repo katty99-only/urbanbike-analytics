@@ -1,0 +1,35 @@
+页面渲染耗时：1.9s
+
+         3791902 function calls (3789797 primitive calls) in 209.985 seconds
+
+   Ordered by: cumulative time
+   List reduced from 839 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000  209.985  209.985 D:\项目制作\UrbanBike-Analytics\scripts\profile_behavior_page.py:23(run_once)
+        2    0.000    0.000  209.977  104.989 D:\项目制作\UrbanBike-Analytics\.venv\Lib\site-packages\streamlit\testing\v1\element_tree.py:4492(run)
+        2    0.000    0.000  209.977  104.988 D:\项目制作\UrbanBike-Analytics\.venv\Lib\site-packages\streamlit\testing\v1\app_test.py:632(_run)
+        1    0.000    0.000  208.049  208.049 D:\项目制作\UrbanBike-Analytics\.venv\Lib\site-packages\streamlit\testing\v1\app_test.py:813(run)
+        2    0.000    0.000  207.899  103.950 D:\项目制作\UrbanBike-Analytics\.venv\Lib\site-packages\streamlit\testing\v1\local_script_runner.py:207(run)
+        2    0.855    0.427  207.892  103.946 D:\项目制作\UrbanBike-Analytics\.venv\Lib\site-packages\streamlit\testing\v1\local_script_runner.py:295(require_widgets_deltas)
+   181667  204.886    0.001  204.886    0.001 {built-in method time.sleep}
+   181667    0.579    0.000    2.074    0.000 D:\项目制作\UrbanBike-Analytics\.venv\Lib\site-packages\streamlit\testing\v1\local_script_runner.py:255(script_stopped)
+        1    0.000    0.000    2.071    2.071 D:\项目制作\UrbanBike-Analytics\.venv\Lib\site-packages\streamlit\components\v2\component_manager.py:348(discover_and_register_components)
+        1    0.000    0.000    1.928    1.928 D:\项目制作\UrbanBike-Analytics\.venv\Lib\site-packages\streamlit\testing\v1\element_tree.py:502(run)
+        1    0.000    0.000    1.864    1.864 D:\项目制作\UrbanBike-Analytics\.venv\Lib\site-packages\streamlit\components\v2\manifest_scanner.py:547(scan_component_manifests)
+        1    0.000    0.000    1.687    1.687 D:\项目制作\UrbanBike-Analytics\.venv\Lib\site-packages\streamlit\components\v2\manifest_scanner.py:577(<listcomp>)
+       62    0.001    0.000    1.687    0.027 D:\项目制作\UrbanBike-Analytics\.venv\Lib\site-packages\streamlit\components\v2\manifest_scanner.py:172(_is_likely_streamlit_component_package)
+      247    0.002    0.000    1.684    0.007 C:\Users\HUAWEI\AppData\Local\Programs\Python\Python311\Lib\importlib\metadata\__init__.py:602(metadata)
+   181673    0.498    0.000    1.495    0.000 {built-in method builtins.any}
+      247    0.003    0.000    1.460    0.006 C:\Users\HUAWEI\AppData\Local\Programs\Python\Python311\Lib\importlib\metadata\__init__.py:930(read_text)
+      247    0.001    0.000    1.452    0.006 C:\Users\HUAWEI\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1053(read_text)
+      248    1.429    0.006    1.431    0.006 {built-in method io.open}
+      247    0.000    0.000    1.431    0.006 C:\Users\HUAWEI\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1036(open)
+       63    0.000    0.000    1.419    0.023 C:\Users\HUAWEI\AppData\Local\Programs\Python\Python311\Lib\importlib\metadata\__init__.py:619(name)
+  2498234    0.996    0.000    0.996    0.000 D:\项目制作\UrbanBike-Analytics\.venv\Lib\site-packages\streamlit\testing\v1\local_script_runner.py:256(<genexpr>)
+      7/1    0.000    0.000    0.207    0.207 <frozen importlib._bootstrap>:1165(_find_and_load)
+      7/1    0.000    0.000    0.207    0.207 <frozen importlib._bootstrap>:1120(_find_and_load_unlocked)
+      7/1    0.000    0.000    0.197    0.197 <frozen importlib._bootstrap>:666(_load_unlocked)
+      7/1    0.000    0.000    0.197    0.197 <frozen importlib._bootstrap_external>:934(exec_module)
+
+
